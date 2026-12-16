@@ -58,7 +58,7 @@ public class StartCommandService {
     eventBus.PostEvent(new StartPuzzleEventArgs(puzzleId));
 
     _logger.Debug($"Intializing Terminal.GUI");
-    Application.Init(); // Terminal.GUI
+    Application.Init();
     
     //clear all predefined bindings, but preserve Command.Tab for the
     //MessageQuery class
@@ -74,10 +74,13 @@ public class StartCommandService {
     };
 
     //Terminal.Gui.ConfigurationManager.Themes.Theme = "Light";
-    Terminal.Gui.ConfigurationManager.Apply();
+    //Terminal.Gui.ConfigurationManager.Apply();
 
     _logger.Debug($"Running Game");
 
+    // After application initialization
+    _logger.Information(Application.Driver.SupportsTrueColor.ToString());
+    _logger.Information(Application.Driver.ToString());
     Application.Run(gameView);
   }
 

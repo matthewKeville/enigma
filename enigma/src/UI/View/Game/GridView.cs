@@ -90,7 +90,7 @@ namespace UI.View.Game
 
                   else {
                     rune = new Rune(_theme.CellEmptyChar);
-                    attr = new Terminal.Gui.Attribute(_theme.CellFG,_theme.CellBG);
+                    attr = new Terminal.Gui.Attribute(_theme.CellFGEmpty,_theme.CellBGEmpty);
                   }
 
                 //filled
@@ -152,6 +152,7 @@ namespace UI.View.Game
                         attr = new Terminal.Gui.Attribute(_theme.CellFG,_theme.CellBG);
                         break;
                     }
+
                   }
 
                 }
