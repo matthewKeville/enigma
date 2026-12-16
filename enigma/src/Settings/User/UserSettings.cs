@@ -2,7 +2,6 @@ using Logging;
 using Newtonsoft.Json;
 using Serilog;
 using Settings.User.Keymap;
-using Settings.User.Plugin;
 using Settings.User.UI;
 
 namespace Settings.User {
@@ -11,9 +10,6 @@ namespace Settings.User {
 
     private static ILogger _logger = Logger.For<UserSettings>();
 
-    [JsonProperty("plugins", Required = Required.Default)]
-    public PluginSettings pluginSettings = new PluginSettings();
-
     [JsonProperty("keymaps", Required = Required.Default)]
     public KeymapSettings keymapSettings = new KeymapSettings();
 
@@ -21,7 +17,7 @@ namespace Settings.User {
     public UISettings uiSettings = new UISettings();
 
     public override String ToString() {
-      return string.Join("\n", new List<String>() { pluginSettings?.ToString()??"none", keymapSettings?.ToString()??"none", uiSettings?.ToString()??"none" });
+      return string.Join("\n", new List<String>() { keymapSettings?.ToString()??"none", uiSettings?.ToString()??"none" });
     }
 
     public static UserSettings ReadSettings() {

@@ -8,9 +8,7 @@ using UI.View.Game.Clues;
 using UI.KeyMaping;
 using Settings.Theme;
 using Services.CrosswordService;
-using Services.PluginService;
 using Services.CommandServices;
-using Services.PluginRunnerService;
 using Services.CrosswordInstaller;
 using Settings.App;
 using Settings.User;
@@ -23,13 +21,10 @@ public class Startup() {
 
     services.AddSingleton<ListCommandService, ListCommandService>();
     services.AddSingleton<StartCommandService, StartCommandService>();
-    services.AddSingleton<PluginCommandService, PluginCommandService>();
-    services.AddSingleton<PluginRunnerService, PluginRunnerService>();
-    services.AddSingleton<SyncCommandService, SyncCommandService>();
+    services.AddSingleton<InstallCommandService, InstallCommandService>();
 
     services.AddSingleton<CrosswordInstallerService, CrosswordInstallerService>();
     services.AddSingleton<CrosswordService, CrosswordService>();
-    services.AddSingleton<PluginService, PluginService>();
     services.AddSingleton<EventBus, EventBus>();
 
     services.AddSingleton<KeyMaps, KeyMaps>();

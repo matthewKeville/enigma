@@ -1,7 +1,6 @@
 ﻿using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Services.CommandServices;
-using Models.Plugin.V1;
 using Microsoft.Extensions.Configuration;
 using Logging;
 using Serilog;
@@ -49,27 +48,17 @@ try {
 
   switch ( command ) {
 
-    #if DEBUG
-    case "generate":
-    SchemaGenerator.Generate();
-    Environment.Exit(0);
-    break;
-    #endif
-
     case "list":
       host.Services.GetRequiredService<ListCommandService>().List(args);
-      break;
-    case "sync":
-      host.Services.GetRequiredService<SyncCommandService>().Sync(args);
-      break;
-    case "plugin":
-      host.Services.GetRequiredService<PluginCommandService>().Process(args);
       break;
     case "help":
       HelpCommandService.Help();
       break;
     case "start":
       host.Services.GetRequiredService<StartCommandService>().Start(args);
+      break;
+    case "install":
+      host.Services.GetRequiredService<InstallCommandService>().InstallFromJsonFile(args);
       break;
     default:
       Console.Error.WriteLine($"unknown command {command}");
