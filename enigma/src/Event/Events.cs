@@ -41,4 +41,12 @@ namespace Event {
   
   }
 
+  // not really an event, should be another command abstraction, but here for now
+
+  public class RequestEndCrossword : EventArgs {
+    public RequestEndCrossword() {
+       Log.Information($"Crossword End Requested");
+    }
+  }
+
 }

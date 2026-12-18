@@ -5,6 +5,8 @@ namespace UI.View.Game
     using Logging;
     using Terminal.Gui.Views;
     using UI.Model;
+    using Terminal.Gui.Drawing;
+    using ColorHelper;
 
     public class GameView : FrameView {
 
@@ -19,9 +21,9 @@ namespace UI.View.Game
           _statusView = statusView;
           _eventBus = eventBus;
           Title = "Hello Hello";
-          Width = 50;
-          Height = 50;
-          Add(new Label { Text = "blah blah", X = 2, Y = 2 });
+          Width = 40;
+          Height = 40;
+          SetScheme(new Scheme(){ Normal = new Attribute(StandardColor.Aquamarine,StandardColor.DeepPink)});
           Add(_statusView);
           _logger.Information("Game View Constructed");
           _logger.Information($"{Width},{Height},{X},{Y}");

@@ -198,7 +198,7 @@ namespace UI.Model
 
             case UICommandType.EXIT_PUZZLE:
               SavePuzzle(false);
-              //Should broadcast Event to TerminalGuiRunner
+              _eventBus.PostEvent(new RequestEndCrossword());
               return;
 
             //////////////////////////////////////////

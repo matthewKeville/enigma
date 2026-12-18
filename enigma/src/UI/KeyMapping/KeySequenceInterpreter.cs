@@ -29,6 +29,8 @@ namespace UI.KeyMapping {
 
     public (bool partialMatch, UICommand? command) ProcessKey(Key key) {
 
+        _logger.Debug($"key in {key.ToString()}");
+
       // dump expired keys
 
       if ( DateTime.UtcNow > _lastProcessTime.AddMilliseconds(_autoFlushTimeMS) ) {

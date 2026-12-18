@@ -90,6 +90,10 @@ public enum UICommandType {
       this.Type = type;
       this.Args = args;
     }
+    public override string ToString()
+    {
+        return $"{Type}";
+    }
   }
 
   public class UICommands {
