@@ -2,40 +2,43 @@ using UI.Model;
 
 namespace Event {
 
-  public class StartPuzzleEventArgs : EventArgs {
-    public int CrosswordId;
+  using Serilog;
 
-    public StartPuzzleEventArgs(int crosswordId) {
-       CrosswordId = crosswordId;
+  public static class Events {
+
+    public class CrosswordLoadedEventArgs : EventArgs {
+      public AppModel AppModel;
+
+      public CrosswordLoadedEventArgs(AppModel appModel) {
+         AppModel = appModel;
+         Log.Information($"Crossword {appModel.GameModel.CrosswordId} loaded");
+      }
     }
-  }
 
-  public class PuzzleLoadedEventArgs : EventArgs {
-    public GameModel GameModel;
-
-    public PuzzleLoadedEventArgs(GameModel gameModel) {
-       GameModel = gameModel;
+    public class FocusClueChangeEventArgs : EventArgs {
+      public FocusClueChangeEventArgs() {
+         Log.Information($"Focus Clue Changed");
+      }
     }
-  }
 
-  public class FocusClueChangeEventArgs : EventArgs {
-    public FocusClueChangeEventArgs() {
+    public class OrientationChangeEventArgs : EventArgs {
+      public OrientationChangeEventArgs() {
+         Log.Information($"Orientation Changed");
+      }
     }
-  }
 
-  public class OrientationChangeEventArgs : EventArgs {
-    public OrientationChangeEventArgs() {
+    public class ClueViewChangeEventArgs : EventArgs {
+      public ClueViewChangeEventArgs() {
+         Log.Information($"Clue View Changed");
+      }
     }
-  }
 
-  public class ClueViewChangeEventArgs : EventArgs {
-    public ClueViewChangeEventArgs() {
+    public class CheckChangeEventArgs : EventArgs {
+      public CheckChangeEventArgs() {
+         Log.Information($"Check Changed");
+      }
     }
-  }
-
-  public class CheckChangeEventArgs : EventArgs {
-    public CheckChangeEventArgs() {
-    }
+  
   }
 
 }

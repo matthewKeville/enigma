@@ -8,10 +8,12 @@ namespace UI.View.Game
     using Logging;
     using Serilog;
     using Settings.Theme;
-    using Terminal.Gui;
     using UI.Model;
+    using Terminal.Gui;
+    using Terminal.Gui.Drawing;
+    using Terminal.Gui.ViewBase;
 
-    public class GridView : Toplevel
+    public class GridView : View
     {
         private DatabaseContext _dbContext;
         private EventBus _eventBus;
@@ -29,10 +31,12 @@ namespace UI.View.Game
             _eventBus = eventBus;
             _eventBus.Register(this, (args) =>
             {
+                /**
                 if (args is PuzzleLoadedEventArgs)
                 {
                   OnPuzzleLoaded((PuzzleLoadedEventArgs)args);
                 }
+                */
             });
 
             _theme = theme;
@@ -44,7 +48,9 @@ namespace UI.View.Game
         }
 
 
-        public override void OnDrawContent(Rectangle contentArea)
+        //migration
+        /**
+        public override void OnDrawingContent(Rectangle contentArea)
         {
 
             base.OnDrawContent(contentArea);
@@ -64,33 +70,33 @@ namespace UI.View.Game
                 if (gcm.IsBlock) {
 
                   rune = new Rune(_theme.BlockChar);
-                  attr = new Terminal.Gui.Attribute(_theme.BlockFG,_theme.BlockBG);
+                  attr = new Terminal.Gui.Drawing.Attribute(_theme.BlockFG,_theme.BlockBG);
 
                 //emtpy
                 } else if ( gcm.UserChar == ' ' ) {
 
                   if ( _gameModel.GridModel.Selection.Equals(gcm) ) {
                     rune = new Rune(_theme.CursorEmptyHighlightChar);
-                    attr = new Terminal.Gui.Attribute(_theme.CursorEmptyHighlightFG,_theme.CursorEmptyHighlightBG);
+                    attr = new Terminal.Gui.Drawing.Attribute(_theme.CursorEmptyHighlightFG,_theme.CursorEmptyHighlightBG);
                   }
 
                   else if ( _gameModel.GridModel.ActiveWordChars().Contains(gcm) ) {
                     rune = _gameModel.GridModel.Orientation == Direction.Across 
                       ? new Rune(_theme.ActiveEmptyHighlightAcrossChar)
                       : new Rune(_theme.ActiveEmptyHighlightDownChar);
-                    attr = new Terminal.Gui.Attribute(_theme.ActiveEmptyHighlightFG,_theme.ActiveEmptyHighlightBG);
+                    attr = new Terminal.Gui.Drawing.Attribute(_theme.ActiveEmptyHighlightFG,_theme.ActiveEmptyHighlightBG);
                   } 
 
                   else if ( _gameModel.GridModel.CrossWordChars().Contains(gcm) ) {
                     rune = _gameModel.GridModel.Orientation == Direction.Across 
                       ? new Rune(_theme.CrossEmptyHighlightDownChar)
                       : new Rune(_theme.CrossEmptyHighlightAcrossChar);
-                    attr = new Terminal.Gui.Attribute(_theme.CrossEmptyHighlightFG,_theme.CrossEmptyHighlightBG);
+                    attr = new Terminal.Gui.Drawing.Attribute(_theme.CrossEmptyHighlightFG,_theme.CrossEmptyHighlightBG);
                   } 
 
                   else {
                     rune = new Rune(_theme.CellEmptyChar);
-                    attr = new Terminal.Gui.Attribute(_theme.CellFGEmpty,_theme.CellBGEmpty);
+                    attr = new Terminal.Gui.Drawing.Attribute(_theme.CellFGEmpty,_theme.CellBGEmpty);
                   }
 
                 //filled
@@ -101,13 +107,13 @@ namespace UI.View.Game
                   if ( _gameModel.GridModel.Selection.Equals(gcm) ) {
                     switch ( gcm.Status() ) {
                       case GridCharStatus.INCORRECT: 
-                        attr = new Terminal.Gui.Attribute(_theme.CursorInorrectHighlightFG,_theme.CursorInorrectHighlightBG);
+                        attr = new Terminal.Gui.Drawing.Attribute(_theme.CursorInorrectHighlightFG,_theme.CursorInorrectHighlightBG);
                         break;
                       case GridCharStatus.CORRECT: 
-                        attr = new Terminal.Gui.Attribute(_theme.CursorCorrectHighlightFG,_theme.CursorCorrectHighlightBG);
+                        attr = new Terminal.Gui.Drawing.Attribute(_theme.CursorCorrectHighlightFG,_theme.CursorCorrectHighlightBG);
                         break;
                       default:
-                        attr = new Terminal.Gui.Attribute(_theme.CursorHighlightFG,_theme.CursorHighlightBG);
+                        attr = new Terminal.Gui.Drawing.Attribute(_theme.CursorHighlightFG,_theme.CursorHighlightBG);
                         break;
                     }
                   }
@@ -115,13 +121,13 @@ namespace UI.View.Game
                   else if ( _gameModel.GridModel.ActiveWordChars().Contains(gcm) ) {
                     switch ( gcm.Status() ) {
                       case GridCharStatus.INCORRECT: 
-                        attr = new Terminal.Gui.Attribute(_theme.ActiveInorrectHighlightFG,_theme.ActiveInorrectHighlightBG);
+                        attr = new Terminal.Gui.Drawing.Attribute(_theme.ActiveInorrectHighlightFG,_theme.ActiveInorrectHighlightBG);
                         break;
                       case GridCharStatus.CORRECT: 
-                        attr = new Terminal.Gui.Attribute(_theme.ActiveCorrectHighlightFG,_theme.ActiveCorrectHighlightBG);
+                        attr = new Terminal.Gui.Drawing.Attribute(_theme.ActiveCorrectHighlightFG,_theme.ActiveCorrectHighlightBG);
                         break;
                       default:
-                        attr = new Terminal.Gui.Attribute(_theme.ActiveHighlightFG,_theme.ActiveHighlightBG);
+                        attr = new Terminal.Gui.Drawing.Attribute(_theme.ActiveHighlightFG,_theme.ActiveHighlightBG);
                         break;
                     }
                   } 
@@ -129,13 +135,13 @@ namespace UI.View.Game
                   else if ( _gameModel.GridModel.CrossWordChars().Contains(gcm) ) {
                     switch ( gcm.Status() ) {
                       case GridCharStatus.INCORRECT: 
-                        attr = new Terminal.Gui.Attribute(_theme.CrossIncorrectHighlightFG,_theme.CrossIncorrectHighlightBG);
+                        attr = new Terminal.Gui.Drawing.Attribute(_theme.CrossIncorrectHighlightFG,_theme.CrossIncorrectHighlightBG);
                         break;
                       case GridCharStatus.CORRECT: 
-                        attr = new Terminal.Gui.Attribute(_theme.CrossCorrectHighlightFG,_theme.CrossCorrectHighlightBG);
+                        attr = new Terminal.Gui.Drawing.Attribute(_theme.CrossCorrectHighlightFG,_theme.CrossCorrectHighlightBG);
                         break;
                       default:
-                        attr = new Terminal.Gui.Attribute(_theme.CrossHighlightFG,_theme.CrossHighlightBG);
+                        attr = new Terminal.Gui.Drawing.Attribute(_theme.CrossHighlightFG,_theme.CrossHighlightBG);
                         break;
                     }
                   } 
@@ -143,13 +149,13 @@ namespace UI.View.Game
                   else {
                     switch ( gcm.Status() ) {
                       case GridCharStatus.INCORRECT: 
-                        attr = new Terminal.Gui.Attribute(_theme.CellIncorrectHighlightFG,_theme.CellIncorrectHighlightBG);
+                        attr = new Terminal.Gui.Drawing.Attribute(_theme.CellIncorrectHighlightFG,_theme.CellIncorrectHighlightBG);
                         break;
                       case GridCharStatus.CORRECT: 
-                        attr = new Terminal.Gui.Attribute(_theme.CellCorrectHighlightFG,_theme.CellCorrectHighlightBG);
+                        attr = new Terminal.Gui.Drawing.Attribute(_theme.CellCorrectHighlightFG,_theme.CellCorrectHighlightBG);
                         break;
                       default:
-                        attr = new Terminal.Gui.Attribute(_theme.CellFG,_theme.CellBG);
+                        attr = new Terminal.Gui.Drawing.Attribute(_theme.CellFG,_theme.CellBG);
                         break;
                     }
 
@@ -168,22 +174,26 @@ namespace UI.View.Game
             }
 
         }
+        */
 
         private void Init(GameModel gameModel)
         {
             _gameModel = gameModel;
             Width =  _gameModel.GridModel.ColumnCount + (gridOffX * 2);
             Height = _gameModel.GridModel.RowCount + (gridOffY * 2);
-            SetNeedsDisplay();
+            SetNeedsDraw();
         }
 
+        /**
         private void OnPuzzleLoaded(PuzzleLoadedEventArgs args)
         {
             Init(args.GameModel);
         }
+        */
 
         private void setupView() {
-          this.ColorScheme = new ColorScheme(new Attribute(_theme.GridBackgroundBG));
+         //migration
+         //this.ColorScheme = new ColorScheme(new Attribute(_theme.GridBackgroundBG));
         }
 
     }

@@ -4,12 +4,13 @@ namespace UI.View.Game
     using System.Data;
     using Enums;
     using Event;
-    using Terminal.Gui;
+    using Terminal.Gui.Views;
+    using Terminal.Gui.ViewBase;
     using Settings.Theme;
     using System.Drawing;
     using UI.Model;
 
-    public class CluesSplitView : Toplevel
+    public class CluesSplitView : View
     {
         private DatabaseContext _dbContext;
         private EventBus _eventBus;
@@ -29,6 +30,7 @@ namespace UI.View.Game
             _eventBus.Register(this, (args) =>
             {
 
+                /**
                 if (args is PuzzleLoadedEventArgs)
                 {
                     OnPuzzleLoaded((PuzzleLoadedEventArgs)args);
@@ -41,12 +43,15 @@ namespace UI.View.Game
                 {
                     OnOrientationChange();
                 }
+                */
+
             });
             _theme = theme;
 
             //Setup Views (inline fix)
-            
-            this.ColorScheme = new ColorScheme(new Attribute(_theme.CluesBackgroundBG));
+           
+            //migration
+            //this.ColorScheme = new ColorScheme(new Attribute(_theme.CluesBackgroundBG));
 
             TableStyle tableStyle = new TableStyle();
             tableStyle.ShowHeaders = false;
@@ -58,6 +63,9 @@ namespace UI.View.Game
             _acrossTableView = new TableView() { };
             _downTableView = new TableView() { };
 
+
+            //migration
+            /**
             RowColorGetterDelegate rowColorGetter = (RowColorGetterArgs) =>
             {
 
@@ -87,20 +95,23 @@ namespace UI.View.Game
                     return new ColorScheme(new Attribute(_theme.InactiveClueFG, _theme.InactiveClueBG));
                 }
             };
+            */
 
             _acrossLabel = new Label();
             _acrossLabel.Text = "Across";
             _acrossLabel.X = 1;
             _acrossLabel.Y = 1;
             _acrossLabel.Width = Dim.Fill();
-            _acrossLabel.ColorScheme = new ColorScheme(new Attribute(_theme.CluesHeaderFG,_theme.CluesHeaderBG));
+            //migration
+            //_acrossLabel.ColorScheme = new ColorScheme(new Attribute(_theme.CluesHeaderFG,_theme.CluesHeaderBG));
 
             _downLabel = new Label();
             _downLabel.Text = "Down";
             _downLabel.X = 1;
             _downLabel.Y = Pos.Percent(50) + 1;
             _downLabel.Width = Dim.Fill();
-            _downLabel.ColorScheme = new ColorScheme(new Attribute(_theme.CluesHeaderFG,_theme.CluesHeaderBG));
+            //migration
+            //_downLabel.ColorScheme = new ColorScheme(new Attribute(_theme.CluesHeaderFG,_theme.CluesHeaderBG));
 
             _downTableView.X = 1;
             _downTableView.Y = Pos.Bottom(_downLabel) + 1;
@@ -117,15 +128,17 @@ namespace UI.View.Game
             _acrossTableView.MinCellWidth = 2;
             _acrossTableView.MaxCellWidth = 2;
             _acrossTableView.Style = tableStyle;
-            _acrossTableView.Style.RowColorGetter = rowColorGetter;
-            _acrossTableView.ColorScheme = new ColorScheme(new Attribute(_theme.CluesTableBackgroundBG));
+            //migration
+            //_acrossTableView.Style.RowColorGetter = rowColorGetter;
+            //_acrossTableView.ColorScheme = new ColorScheme(new Attribute(_theme.CluesTableBackgroundBG));
 
             _downTableView.FullRowSelect = true;
             _downTableView.MinCellWidth = 2;
             _downTableView.MaxCellWidth = 2;
             _downTableView.Style = tableStyle;
-            _downTableView.Style.RowColorGetter = rowColorGetter;
-            _downTableView.ColorScheme = new ColorScheme(new Attribute(_theme.CluesTableBackgroundBG));
+            //migration
+            //_downTableView.Style.RowColorGetter = rowColorGetter;
+            //_downTableView.ColorScheme = new ColorScheme(new Attribute(_theme.CluesTableBackgroundBG));
 
             Add(_acrossLabel);
             Add(_acrossTableView);
@@ -215,8 +228,9 @@ namespace UI.View.Game
                         ordinalRowAcross++;
                     }
                 }
-                _acrossTableView.SelectedRow = ordinalRowAcross;
-                _acrossTableView.EnsureSelectedCellIsVisible();
+                //migration
+                //_acrossTableView.SelectedRow = ordinalRowAcross;
+                //_acrossTableView.EnsureSelectedCellIsVisible();
 
                 // Down
 
@@ -233,8 +247,9 @@ namespace UI.View.Game
                         ordinalRowDown++;
                     }
                 }
-                _downTableView.SelectedRow = ordinalRowDown;
-                _downTableView.EnsureSelectedCellIsVisible();
+                //migration
+                //_downTableView.SelectedRow = ordinalRowDown;
+                //_downTableView.EnsureSelectedCellIsVisible();
 
             }
         }
@@ -253,11 +268,13 @@ namespace UI.View.Game
         }
 
 
+        /**
         private void OnPuzzleLoaded(PuzzleLoadedEventArgs args)
         {
             _gameModel = args.GameModel;
             UpdateTableContent();
         }
+        */
 
         private void OnFocusClueChange()
         {

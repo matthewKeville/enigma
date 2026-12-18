@@ -1,4 +1,4 @@
-using Terminal.Gui;
+using Terminal.Gui.Drawing;
 
 namespace Settings.Theme {
 
@@ -10,34 +10,25 @@ namespace Settings.Theme {
     
     public static Color TrueOrange = new(0xFF, 0x99, 0x00);
 
-    //16 Color
-
-    public static ColorScheme GlobalColorScheme = new ColorScheme(
-        new Terminal.Gui.Attribute(Color.White,Color.Green),
-        new Terminal.Gui.Attribute(Color.White,Color.Green),
-        new Terminal.Gui.Attribute(Color.White,Color.Green),
-        new Terminal.Gui.Attribute(Color.White,Color.Green),
-        new Terminal.Gui.Attribute(Color.White,Color.Green)
-    );
 
     ////////////////////////////////////////////////////////////
     //Clues
     ////////////////////////////////////////////////////////////
 
-    public Color CluesBackgroundBG = ColorName.White;
-    public Color CluesTableBackgroundBG = ColorName.White;
+    public Color CluesBackgroundBG = Color.White;
+    public Color CluesTableBackgroundBG = Color.White;
 
-    public Color CluesHeaderFG = ColorName.Black;
-    public Color CluesHeaderBG = ColorName.White;
+    public Color CluesHeaderFG = Color.Black;
+    public Color CluesHeaderBG = Color.White;
 
-    public Color FocusedClueFG = ColorName.Black;
-    public Color FocusedClueBG = ColorName.White;
+    public Color FocusedClueFG = Color.Black;
+    public Color FocusedClueBG = Color.White;
 
-    public Color CrossClueFG = ColorName.Black;
-    public Color CrossClueBG = ColorName.White;
+    public Color CrossClueFG = Color.Black;
+    public Color CrossClueBG = Color.White;
 
-    public Color InactiveClueFG = ColorName.Gray;
-    public Color InactiveClueBG = ColorName.White;
+    public Color InactiveClueFG = Color.Gray;
+    public Color InactiveClueBG = Color.White;
 
     ////////////////////////////////////////////////////////////
     //Grid
@@ -47,64 +38,64 @@ namespace Settings.Theme {
 
     //Unfocused  Cell Styling
 
-    public Color CellFG = ColorName.Black;
-    public Color CellBG = ColorName.White;
-    public Color CellFGEmpty = ColorName.Gray;
-    public Color CellBGEmpty = ColorName.White;
-    public Color CellCorrectHighlightFG = ColorName.Green;
-    public Color CellCorrectHighlightBG = ColorName.White;
-    public Color CellIncorrectHighlightFG = ColorName.Red;
-    public Color CellIncorrectHighlightBG = ColorName.White;
+    public Color CellFG = Color.Black;
+    public Color CellBG = Color.White;
+    public Color CellFGEmpty = Color.Gray;
+    public Color CellBGEmpty = Color.White;
+    public Color CellCorrectHighlightFG = Color.Green;
+    public Color CellCorrectHighlightBG = Color.White;
+    public Color CellIncorrectHighlightFG = Color.Red;
+    public Color CellIncorrectHighlightBG = Color.White;
     public char CellEmptyChar = '·';
 
-    public Color BlockFG = ColorName.Blue;
-    public Color BlockBG = ColorName.Blue;
+    public Color BlockFG = Color.Blue;
+    public Color BlockBG = Color.Blue;
     public char BlockChar = ' ';
 
     //Cursor Cell Styling
 
-    public Color CursorHighlightFG = ColorName.White;
-    public Color CursorHighlightBG = ColorName.Black;
+    public Color CursorHighlightFG = Color.White;
+    public Color CursorHighlightBG = Color.Black;
 
-    public Color CursorEmptyHighlightFG = ColorName.White;
-    public Color CursorEmptyHighlightBG = ColorName.Black;
+    public Color CursorEmptyHighlightFG = Color.White;
+    public Color CursorEmptyHighlightBG = Color.Black;
     public char CursorEmptyHighlightChar = '·';
 
-    public Color CursorCorrectHighlightFG = ColorName.White;
-    public Color CursorCorrectHighlightBG = ColorName.Green;
-    public Color CursorInorrectHighlightFG = ColorName.White;
-    public Color CursorInorrectHighlightBG = ColorName.Red;
+    public Color CursorCorrectHighlightFG = Color.White;
+    public Color CursorCorrectHighlightBG = Color.Green;
+    public Color CursorInorrectHighlightFG = Color.White;
+    public Color CursorInorrectHighlightBG = Color.Red;
 
 
     //Active Cell Styling
 
-    public Color ActiveHighlightFG = ColorName.Gray;
-    public Color ActiveHighlightBG = ColorName.White;
+    public Color ActiveHighlightFG = Color.Gray;
+    public Color ActiveHighlightBG = Color.White;
  
-    public Color ActiveEmptyHighlightFG = ColorName.Black;
-    public Color ActiveEmptyHighlightBG = ColorName.White;
+    public Color ActiveEmptyHighlightFG = Color.Black;
+    public Color ActiveEmptyHighlightBG = Color.White;
     public char ActiveEmptyHighlightAcrossChar = '·';
     public char ActiveEmptyHighlightDownChar = '·';
 
-    public Color ActiveCorrectHighlightFG = ColorName.Green;
-    public Color ActiveCorrectHighlightBG = ColorName.White;
-    public Color ActiveInorrectHighlightFG = ColorName.Red;
-    public Color ActiveInorrectHighlightBG = ColorName.White;
+    public Color ActiveCorrectHighlightFG = Color.Green;
+    public Color ActiveCorrectHighlightBG = Color.White;
+    public Color ActiveInorrectHighlightFG = Color.Red;
+    public Color ActiveInorrectHighlightBG = Color.White;
  
     //Cross Cell Styling
 
-    public Color CrossHighlightFG = ColorName.Black;
-    public Color CrossHighlightBG = ColorName.White;
+    public Color CrossHighlightFG = Color.Black;
+    public Color CrossHighlightBG = Color.White;
 
-    public Color CrossEmptyHighlightFG = ColorName.Gray;
-    public Color CrossEmptyHighlightBG = ColorName.White;
+    public Color CrossEmptyHighlightFG = Color.Gray;
+    public Color CrossEmptyHighlightBG = Color.White;
     public char CrossEmptyHighlightAcrossChar = '·';
     public char CrossEmptyHighlightDownChar = '·';
 
-    public Color CrossCorrectHighlightFG = ColorName.Green;
-    public Color CrossCorrectHighlightBG = ColorName.White;
-    public Color CrossIncorrectHighlightFG = ColorName.Red;
-    public Color CrossIncorrectHighlightBG = ColorName.White;
+    public Color CrossCorrectHighlightFG = Color.Green;
+    public Color CrossCorrectHighlightBG = Color.White;
+    public Color CrossIncorrectHighlightFG = Color.Red;
+    public Color CrossIncorrectHighlightBG = Color.White;
 
   }
 }

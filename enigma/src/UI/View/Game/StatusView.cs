@@ -1,29 +1,36 @@
 namespace UI.View.Game
 {
     using Event;
-    using Terminal.Gui;
+    using Terminal.Gui.Views;
+    using Terminal.Gui.ViewBase;
     using UI.Model;
+    using static Event.Events;
+    using Serilog;
+    using Logging;
 
-    public class StatusView : Toplevel
+    public class StatusView : View
     {
         private EventBus _eventBus;
-        private GameModel? _gameModel;
+        private AppModel _appModel;
+        private GameModel _gameModel;
         private Label _titleLabel;
         private Label _elapsedLabel;
         private Label _charCheckCountLabel;
         private Label _wordCheckCountLabel;
         private Label _puzzleCheckCountLabel;
         private Timer? _timer;
+        private static ILogger _logger = Logger.For<StatusView>();
 
-        public StatusView(EventBus eventBus)
+        public StatusView(AppModel appModel,EventBus eventBus)
         {
-
+            _appModel = appModel;
+            _gameModel = appModel.GameModel;
             _eventBus = eventBus;
             _eventBus.Register(this, (args) =>
             {
-                if (args is PuzzleLoadedEventArgs)
+                if (args is CrosswordLoadedEventArgs)
                 {
-                    OnPuzzleLoaded((PuzzleLoadedEventArgs)args);
+                    OnPuzzleLoaded((CrosswordLoadedEventArgs)args);
                 }
                 if (args is CheckChangeEventArgs)
                 {
@@ -62,26 +69,17 @@ namespace UI.View.Game
             _puzzleCheckCountLabel.Y = 8;
             _puzzleCheckCountLabel.Width = Dim.Fill();
             // _puzzleCheckCountLabel.Width = 6;
-
-
-            Add(_titleLabel);
-            Add(_elapsedLabel);
-            Add(_charCheckCountLabel);
-            Add(_wordCheckCountLabel);
-            Add(_puzzleCheckCountLabel);
-
-        }
-
-        private void OnPuzzleLoaded(PuzzleLoadedEventArgs args)
-        {
-            _gameModel = args.GameModel;
+            
             _timer = new Timer( 
               (e) => {
                 // Terminal.Gui V2 docs warn against raw dogging UI changes on
                 // another thread. If we want to maniupate the UI in the background,
                 // wrap the UI actions in Application.Invoke(). See 'Multi-Tasking'
                 // https://gui-cs.github.io/Terminal.GuiV2Docs/docs/mainloop.html
-                Application.Invoke( () => {
+
+                // migration
+                /**
+                App.Invoke( () => {
                   TimeSpan et = 
                     (DateTime.UtcNow - _gameModel.SessionStartTime) 
                     + _gameModel.PrevElapsed;
@@ -92,8 +90,11 @@ namespace UI.View.Game
                   } else {
                     _elapsedLabel.Text = $"{et.Seconds}s";
                   }
-                  SetNeedsDisplay();
+                  //migration
+                  //SetNeedsDisplay();
                 });
+                */
+                SetNeedsDraw();
               },
               null, TimeSpan.Zero, TimeSpan.FromSeconds(1)
             );
@@ -101,6 +102,22 @@ namespace UI.View.Game
             _charCheckCountLabel.Text = $"⊠   {_gameModel.CharacterCheckCount}";
             _wordCheckCountLabel.Text = $"   {_gameModel.WordCheckCount}";
             _puzzleCheckCountLabel.Text = $"   {_gameModel.PuzzleCheckCount}";
+
+
+            Add(_titleLabel);
+            Add(_elapsedLabel);
+            Add(_charCheckCountLabel);
+            Add(_wordCheckCountLabel);
+            Add(_puzzleCheckCountLabel);
+
+            _logger.Information("Status View Constructed");
+            _logger.Information($"{Width},{Height},{X},{Y}");
+
+        }
+
+        private void OnPuzzleLoaded(CrosswordLoadedEventArgs args)
+        {
+            _gameModel = args.AppModel.GameModel;
         }
 
         private void OnCheckChange(CheckChangeEventArgs args)

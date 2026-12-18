@@ -5,13 +5,15 @@ using Logging;
 using Event;
 using UI.View.Game;
 using UI.View.Game.Clues;
-using UI.KeyMaping;
+using UI.KeyMapping;
 using Settings.Theme;
 using Services.CrosswordService;
 using Services.CommandServices;
 using Services.CrosswordInstaller;
 using Settings.App;
 using Settings.User;
+using UI.View;
+using UI.Model;
 
 public class Startup() {
 
@@ -29,6 +31,8 @@ public class Startup() {
 
     services.AddSingleton<KeyMaps, KeyMaps>();
     services.AddSingleton<Theme, Theme>();
+
+    services.AddSingleton<TerminalGuiRunner, TerminalGuiRunner>();
     services.AddSingleton<GameView, GameView>();
     services.AddSingleton<GridView, GridView>();
     services.AddSingleton<StatusView, StatusView>();
@@ -41,6 +45,14 @@ public class Startup() {
     services.AddSingleton<UserSettings,UserSettings>();
     services.AddSingleton<Settings.Settings, Settings.Settings>();
 
+    services.AddSingleton<AppModel,AppModel>();
+
+  }
+
+  public static void AddTerminalGuiApplicationService(IServiceCollection services) {
+    var app = Terminal.Gui.App.Application.Create();
+    app.Init();
+    services.AddSingleton<Terminal.Gui.App.IApplication>(app);
   }
 
   public static void AddConfigs(IConfigurationBuilder builder) {

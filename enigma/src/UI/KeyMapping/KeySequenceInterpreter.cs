@@ -1,5 +1,6 @@
 using Serilog;
 using Terminal.Gui;
+using Terminal.Gui.Input;
 using Logging;
 
 namespace UI.KeyMapping {

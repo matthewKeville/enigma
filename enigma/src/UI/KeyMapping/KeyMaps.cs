@@ -2,10 +2,12 @@ using Logging;
 using Serilog;
 using Settings.User.Keymap;
 using Terminal.Gui;
+using Terminal.Gui.Input;
+using UI.KeyMaping;
 using UI.KeyMapping;
 using static Settings.User.Keymap.KeymapSettings;
 
-namespace UI.KeyMaping {
+namespace UI.KeyMapping {
 
   //KeyMap is an abstraction over the pairing between UICommands &
   //and the List<Key> sequences that trigger them. The motivation here

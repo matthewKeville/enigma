@@ -1,11 +1,8 @@
 namespace Services.CommandServices {
 
-using Event;
-using UI.View.Game;
-using Terminal.Gui;
+using Terminal.Gui.App;
 using Serilog;
 using Logging;
-using Services.CommandServices.StartService;
 using Services.CrosswordInstaller;
 
 public class InstallCommandService {

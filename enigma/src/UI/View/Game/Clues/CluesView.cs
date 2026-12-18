@@ -1,9 +1,9 @@
 namespace UI.View.Game.Clues
 {
     using Event;
-    using Terminal.Gui;
+    using Terminal.Gui.ViewBase;
 
-    public class CluesView : Toplevel
+    public class CluesView : View
     {
         private EventBus _eventBus;
         private CluesSplitView _cluesSplitView;
@@ -23,12 +23,14 @@ namespace UI.View.Game.Clues
             Add(_cluesSplitView);
 
             _eventBus = eventBus;
+            /**
             _eventBus.Register(this, (args) =>
             {
               if ( args is ClueViewChangeEventArgs) {
                 ToggleLayout();
               }
             });
+            */
 
         }
 

@@ -1,7 +1,8 @@
 namespace UI.View.Game.Clues
 {
-    using Terminal.Gui;
-    using UI.KeyMaping;
+    using Terminal.Gui.Views;
+    using Terminal.Gui.Input;
+    using UI.KeyMapping;
 
     public class KeyBindsView : Window
     {
@@ -86,13 +87,18 @@ namespace UI.View.Game.Clues
 
         }
 
-        public override bool OnKeyDown(Key key)
+        //migration
+        //this was a toplevel before, i don't think this mapping should even be here,
+        //i want to pull out any input from Terminal.Gui
+        /** 
+        protected override bool OnKeyDown(Key key)
         {
           if ( key == Key.Q || key == Key.F1) {
             Application.RequestStop();
           }
           return true;
         }
+        */
     }
 
 }

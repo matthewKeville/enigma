@@ -2,24 +2,30 @@
 namespace Services.CommandServices {
 
 using Event;
-using UI.View.Game;
-using Terminal.Gui;
+using Terminal.Gui.App;
 using Serilog;
 using Logging;
 using Services.CommandServices.StartService;
 using Services.CrosswordService;
+using UI.View;
+    using static Event.Events;
+    using Microsoft.Extensions.DependencyInjection;
 
-public class StartCommandService {
+    public class StartCommandService {
 
   private EventBus eventBus;
-  private GameView gameView;
   private CrosswordService crosswordService;
+  private IApplication app;
+  private UI.Model.AppModel _appModel;
   private static ILogger _logger = Logger.For<StartCommandService>();
+  private IServiceProvider _serviceProvider;
 
-  public StartCommandService(EventBus eventBus, GameView gameView,CrosswordService crosswordService) {
+  public StartCommandService(IServiceProvider serviceProvider, IApplication app, EventBus eventBus,CrosswordService crosswordService,UI.Model.AppModel appModel) {
     this.eventBus = eventBus;
-    this.gameView = gameView;
     this.crosswordService = crosswordService;
+    this.app = app;
+    this._appModel = appModel;
+    this._serviceProvider = serviceProvider;
   }
 
   /// <summary>
@@ -33,55 +39,23 @@ public class StartCommandService {
       throw new BadArgsException("invalid number of arguments");
     }
 
-    int puzzleId = -1;
+    int crosswordId = -1;
 
     try {
-      puzzleId = Int32.Parse(args[1]);
+      crosswordId = Int32.Parse(args[1]);
     } catch (Exception exception) {
       _logger.Error(exception.ToString());
-      throw new BadArgsException($"invalid argument '{args[1]}', for puzzleId",exception);
+      throw new BadArgsException($"invalid argument '{args[1]}', for crosswordId",exception);
     }
 
-    if (!crosswordService.CrosswordExists(puzzleId)) {
-      throw new CrosswordNotFoundException($"puzzle {puzzleId} does not exist");
+    if (!crosswordService.CrosswordExists(crosswordId)) {
+      throw new CrosswordNotFoundException($"crossword {crosswordId} does not exist");
     }
 
-    startGame(puzzleId);
-    Application.Shutdown();
+    _appModel.LoadCrossword(crosswordId);
+    app.Run(_serviceProvider.GetRequiredService<TerminalGuiRunner>());
+    app.RequestStop();
 
-  }
-
-  private void startGame(int puzzleId) {
-
-    _logger.Information($"starting game for {puzzleId}");
-
-    eventBus.PostEvent(new StartPuzzleEventArgs(puzzleId));
-
-    _logger.Debug($"Intializing Terminal.GUI");
-    Application.Init();
-    
-    //clear all predefined bindings, but preserve Command.Tab for the
-    //MessageQuery class
-    KeyBinding keyBinding = Application.KeyBindings.Get(Key.Tab);
-    Application.KeyBindings.Clear();
-    Application.KeyBindings.Bindings.Add(Key.Tab,keyBinding);
-
-    Application.KeyDown += (sender,key) => {
-      //Default was escape
-      if (key.Equals(Key.C.WithCtrl)) {
-        Application.RequestStop();
-      }
-    };
-
-    //Terminal.Gui.ConfigurationManager.Themes.Theme = "Light";
-    //Terminal.Gui.ConfigurationManager.Apply();
-
-    _logger.Debug($"Running Game");
-
-    // After application initialization
-    _logger.Information(Application.Driver.SupportsTrueColor.ToString());
-    _logger.Information(Application.Driver.ToString());
-    Application.Run(gameView);
   }
 
 }

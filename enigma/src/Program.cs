@@ -14,6 +14,7 @@ try {
 
   IServiceCollection services = builder.Services;
   Startup.AddServices(services);
+  Startup.AddTerminalGuiApplicationService(services);
 
   IConfigurationBuilder config = builder.Configuration;
   Startup.AddConfigs(config);

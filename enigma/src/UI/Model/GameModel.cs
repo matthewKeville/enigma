@@ -27,4 +27,7 @@ namespace UI.Model
         Title = title;
       }
     }
+
+
+
 }

@@ -5,11 +5,13 @@ namespace UI.View.Game
     using Enums;
     using Event;
     using Terminal.Gui;
+    using Terminal.Gui.ViewBase;
+    using Terminal.Gui.Views;
     using Settings.Theme;
     using System.Drawing;
     using UI.Model;
 
-    public class CluesSingleView : Toplevel
+    public class CluesSingleView : View
     {
         private DatabaseContext _dbContext;
         private EventBus _eventBus;
@@ -30,6 +32,7 @@ namespace UI.View.Game
             _eventBus.Register(this, (args) =>
             {
 
+                /**
                 if (args is PuzzleLoadedEventArgs)
                 {
                     OnPuzzleLoaded((PuzzleLoadedEventArgs)args);
@@ -42,12 +45,14 @@ namespace UI.View.Game
                 {
                     OnOrientationChange();
                 }
+                */
 
             });
             _theme = theme;
 
             //Setup Table Views (inlined fix)
-            this.ColorScheme = new ColorScheme(new Attribute(_theme.CluesBackgroundBG));
+            //migration
+            //this.ColorScheme = new ColorScheme(new Attribute(_theme.CluesBackgroundBG));
 
             TableStyle tableStyle = new TableStyle();
             tableStyle.ShowHeaders = false;
@@ -70,6 +75,7 @@ namespace UI.View.Game
               Height = _acrossTableView.Height
             };
 
+            /** migration
             RowColorGetterDelegate rowColorGetter = (RowColorGetterArgs) =>
             {
 
@@ -99,25 +105,29 @@ namespace UI.View.Game
                     return new ColorScheme(new Attribute(_theme.InactiveClueFG, _theme.InactiveClueBG));
                 }
             };
+            */
 
             _acrossTableView.FullRowSelect = true;
             _acrossTableView.MinCellWidth = 2;
             _acrossTableView.MaxCellWidth = 2;
             _acrossTableView.Style = tableStyle;
-            _acrossTableView.Style.RowColorGetter = rowColorGetter;
-            _acrossTableView.ColorScheme = new ColorScheme(new Attribute(_theme.InactiveClueFG, _theme.InactiveClueBG));
+            //migration
+            // _acrossTableView.Style.RowColorGetter = rowColorGetter;
+            // _acrossTableView.ColorScheme = new ColorScheme(new Attribute(_theme.InactiveClueFG, _theme.InactiveClueBG));
 
             _downTableView.FullRowSelect = _acrossTableView.FullRowSelect;
             _downTableView.MinCellWidth = _acrossTableView.MinCellWidth;
             _downTableView.MaxCellWidth = _acrossTableView.MaxCellWidth;
             _downTableView.Style = _acrossTableView.Style;
-            _downTableView.ColorScheme = new ColorScheme(new Attribute(_theme.InactiveClueFG, _theme.InactiveClueBG));
+            //migration
+            //_downTableView.ColorScheme = new ColorScheme(new Attribute(_theme.InactiveClueFG, _theme.InactiveClueBG));
 
             _tableLabel = new Label();
             _tableLabel.X = 1;
             _tableLabel.Y = 1;
             _tableLabel.Width = Dim.Fill();
-            _tableLabel.ColorScheme = new ColorScheme(new Attribute(_theme.CluesHeaderFG,_theme.CluesHeaderBG));
+            //migration
+            //_tableLabel.ColorScheme = new ColorScheme(new Attribute(_theme.CluesHeaderFG,_theme.CluesHeaderBG));
             _tableLabel.Text = "Across";
 
             _activeTableView = _acrossTableView;
@@ -227,8 +237,9 @@ namespace UI.View.Game
                     }
                 }
 
-                _activeTableView.SelectedRow = ordinalRow;
-                _activeTableView.EnsureSelectedCellIsVisible();
+                //migration
+                //_activeTableView.SelectedRow = ordinalRow;
+                //_activeTableView.EnsureSelectedCellIsVisible();
 
             }
 
@@ -244,7 +255,7 @@ namespace UI.View.Game
           }
         }
 
-
+        /**
         private void OnPuzzleLoaded(PuzzleLoadedEventArgs args) {
             _gameModel = args.GameModel;
             _activeTableView = _acrossTableView;
@@ -253,6 +264,7 @@ namespace UI.View.Game
             _downTableView.Visible = false;
             UpdateTableContent();
         }
+        */
 
         private void OnFocusClueChange() {
             UpdateSelectedRows();
