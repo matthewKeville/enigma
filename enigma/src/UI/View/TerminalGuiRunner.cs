@@ -4,7 +4,6 @@ namespace UI.View
     using UI.KeyMapping;
     using UI.Model;
     using UI.View.Game;
-    using UI.KeyMapping;
     using Serilog;
     using Logging;
     using Terminal.Gui.Views;
@@ -55,7 +54,7 @@ namespace UI.View
         protected override bool OnKeyDown(Key key)
         {
 
-            (bool partialMatch, UICommand? command) = _appModel.IsInsertMode ?
+            ( _, UICommand? command) = _appModel.IsInsertMode ?
               _insertKeySequenceInterpreter.ProcessKey(key) :
               _normalKeySequenceInterpreter.ProcessKey(key);
 

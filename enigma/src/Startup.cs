@@ -36,6 +36,7 @@ public class Startup() {
     services.AddSingleton<GameView, GameView>();
     services.AddSingleton<GridView, GridView>();
     services.AddSingleton<StatusView, StatusView>();
+    services.AddSingleton<TimerView, TimerView>();
     services.AddSingleton<KeyBindsView, KeyBindsView>();
     services.AddSingleton<CluesView, CluesView>();
     services.AddSingleton<CluesSingleView, CluesSingleView>();

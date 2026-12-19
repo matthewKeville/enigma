@@ -55,6 +55,7 @@ using UI.View;
     _appModel.LoadCrossword(crosswordId);
     app.Run(_serviceProvider.GetRequiredService<TerminalGuiRunner>());
     app.RequestStop();
+    app.Dispose();
 
   }
 

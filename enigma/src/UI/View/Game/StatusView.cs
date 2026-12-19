@@ -9,21 +9,19 @@ namespace UI.View.Game
     using Serilog;
     using Logging;
 
-    public class StatusView : View
+    public class StatusView : FrameView
     {
         private EventBus _eventBus;
         private AppModel _appModel;
         private GameModel _gameModel;
-        private Label _titleLabel;
-        private Label _elapsedLabel;
+        private TimerView _timerView;
         private Label _charCheckCountLabel;
         private Label _wordCheckCountLabel;
         private Label _puzzleCheckCountLabel;
-        private Label _modeLabel;
-        private Timer? _timer;
+
         private static ILogger _logger = Logger.For<StatusView>();
 
-        public StatusView(AppModel appModel,EventBus eventBus)
+        public StatusView(AppModel appModel,EventBus eventBus, TimerView timerView)
         {
 
             // UI Flow / Command
@@ -39,60 +37,28 @@ namespace UI.View.Game
                 }
             });
 
-            Width = Dim.Fill();
-            Height = Dim.Fill();
+            Width = Dim.Auto(DimAutoStyle.Content);
+            Height = Dim.Auto(DimAutoStyle.Content);
 
             // Setup Views
             SetScheme(new Scheme(){ Normal = new Attribute(StandardColor.SandyBrown,StandardColor.Navy)});
 
-            _titleLabel = new Label() { Text = _gameModel.Title, X = 2, Y = 0, Width = Dim.Fill() };
-            _elapsedLabel = new Label() { X = 2, Y = 2 , Width = Dim.Fill() };
-            _charCheckCountLabel = new Label() { Text = $"⊠   {_gameModel.CharacterCheckCount}", X = 2, Y = 4, Width = Dim.Fill() };
-            _wordCheckCountLabel = new Label() { Text = $"   {_gameModel.WordCheckCount}", X = 2, Y = 6, Width = Dim.Fill() };
-            _puzzleCheckCountLabel = new Label() { Text = $"   {_gameModel.PuzzleCheckCount} ", X = 2, Y = 8, Width = Dim.Fill() };
-            _modeLabel = new Label() { Text = _appModel.IsInsertMode ? "INS" : "NRM", X = 2, Y = 10, Width = Dim.Fill() };
+            _charCheckCountLabel = new Label() { Text = $"⊠   {_gameModel.CharacterCheckCount}", X = 2, Y = 1, Width = Dim.Auto(DimAutoStyle.Text), Height = Dim.Auto(DimAutoStyle.Text) };
+            _wordCheckCountLabel = new Label() { Text = $"   {_gameModel.WordCheckCount}", X = 2, Y = 3, Width = Dim.Auto(DimAutoStyle.Text), Height = Dim.Auto(DimAutoStyle.Text) };
+            _puzzleCheckCountLabel = new Label() { Text = $"   {_gameModel.PuzzleCheckCount} ", X = 2, Y = 5, Width = Dim.Auto(DimAutoStyle.Text), Height = Dim.Auto(DimAutoStyle.Text) };
+            _timerView = timerView;
+            _timerView.X = 2;
+            _timerView.Y = 7;
+            var oneCellVSpacer = new View { X = 2, Y = 8, Height = 1, Width = 1 };
 
-            Add(_titleLabel,_elapsedLabel,_charCheckCountLabel,_wordCheckCountLabel,_puzzleCheckCountLabel,_modeLabel);
+            Add(_timerView,_charCheckCountLabel,_wordCheckCountLabel,_puzzleCheckCountLabel,oneCellVSpacer);
 
             _logger.Information("Status View Constructed");
             _logger.Information($"{Width},{Height},{X},{Y}");
 
-            Initialized += (idk1,idk2) => {
-              OnInitialized();
-            };
 
         }
         
-        private void OnInitialized() {
-          _timer = new Timer( 
-            (e) => {
-              // Terminal.Gui V2 docs warn against raw dogging UI changes on
-              // another thread. If we want to maniupate the UI in the background,
-              // wrap the UI actions in Application.Invoke(). See 'Multi-Tasking'
-              // https://gui-cs.github.io/Terminal.GuiV2Docs/docs/mainloop.html
-              App.Invoke( () => {
-
-                // clock rendering
-                TimeSpan et = 
-                  DateTime.UtcNow - _gameModel.SessionStartTime + _gameModel.PrevElapsed;
-                if (et.Hours > 0) {
-                  _elapsedLabel.Text = $"{et.Hours}h {et.Minutes}m {et.Seconds}s";
-                }  else if (et.Minutes > 0 ) {
-                  _elapsedLabel.Text = $"{et.Minutes}m {et.Seconds}s";
-                } else {
-                  _elapsedLabel.Text = $"{et.Seconds}s";
-                }
-
-                // mode hack for proof of concept, should be mode change event
-                _modeLabel.Text = _appModel.IsInsertMode ? "INS" : "NRM";
-
-                SetNeedsDraw();
-                _logger.Information("status view requested redraw");
-              });
-            },
-            null, TimeSpan.Zero, TimeSpan.FromSeconds(1)
-          );
-        }
 
         private void OnCheckChange(CheckChangeEventArgs args)
         {
@@ -102,6 +68,64 @@ namespace UI.View.Game
         }
 
 
+
     }
+
+      public class TimerView : Label { 
+        private GameModel _gameModel;
+        private Timer? _timer;
+        private static ILogger _logger = Logger.For<TimerView>();
+        public TimerView(AppModel appModel) {
+          _gameModel = appModel.GameModel;
+          Width = Dim.Auto(DimAutoStyle.Text);
+          Height = Dim.Auto(DimAutoStyle.Text);
+          Initialized += (_,_) => {
+            OnInitialized();
+          };
+          _logger.Information("in cons");
+        }
+
+        private void OnInitialized() {
+
+          _logger.Information("in OnInit");
+          _logger.Information($"{App == null}");
+          _timer = new Timer( 
+            (e) => {
+
+              App.Invoke( () => {
+
+                TimeSpan et = 
+                  DateTime.UtcNow - _gameModel.SessionStartTime + _gameModel.PrevElapsed;
+
+                //could condense this into one function 
+                
+                              //HHh
+                var hoursStr = "00h";
+                if (et.Hours > 0) {
+                }  else if (et.Minutes > 0 ) {
+                  hoursStr = et.Hours > 9 ? $"{et.Hours}h" : $" {et.Hours}h";
+                } 
+                              //MMm
+                var minsStr = "00m";
+                if (et.Minutes > 0) {
+                  minsStr = et.Minutes > 9 ? $"{et.Minutes}m" : $" {et.Minutes}m";
+                } 
+
+                              //MMm
+                var secsStr = "00s";
+                if (et.Seconds > 0) {
+                  secsStr = et.Seconds > 9 ? $"{et.Seconds}s" : $" {et.Seconds}s";
+                } 
+
+                Text = $"    {hoursStr} {minsStr} {secsStr} ";
+                SetNeedsDraw();
+
+              });
+            },
+            null, TimeSpan.Zero, TimeSpan.FromSeconds(1)
+          );
+        }
+
+      }
 
 }
