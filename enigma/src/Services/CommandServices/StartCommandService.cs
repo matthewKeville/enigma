@@ -8,8 +8,9 @@ using Logging;
 using Services.CommandServices.StartService;
 using Services.CrosswordService;
 using UI.View;
-    using static Event.Events;
-    using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection;
+using Terminal.Gui.Input;
+using UI.Controller;
 
     public class StartCommandService {
 
@@ -52,7 +53,12 @@ using UI.View;
       throw new CrosswordNotFoundException($"crossword {crosswordId} does not exist");
     }
 
-    _appModel.LoadCrossword(crosswordId);
+    var ctr = _serviceProvider.GetRequiredService<AppController>();
+    ctr.Load(crosswordId);
+    var tgr = _serviceProvider.GetRequiredService<TerminalGuiRunner>();
+    tgr.wireInputFunction = (Key key) => {
+      ctr.OnKeyDown(key);
+    };
     app.Run(_serviceProvider.GetRequiredService<TerminalGuiRunner>());
     app.RequestStop();
     app.Dispose();

@@ -1,7 +1,6 @@
 namespace UI.View
 {
     using Event;
-    using UI.KeyMapping;
     using UI.Model;
     using UI.View.Game;
     using Serilog;
@@ -9,6 +8,7 @@ namespace UI.View
     using Terminal.Gui.Views;
     using Terminal.Gui.Input;
     using Terminal.Gui.ViewBase;
+    using static Event.ApplicationEvents;
 
     public class TerminalGuiRunner : Runnable
     {
@@ -17,25 +17,21 @@ namespace UI.View
         private GameView _gameView;
         private AppModel _appModel;
         private static ILogger _logger = Logger.For<TerminalGuiRunner>();
+        public delegate void WireInputFunction(Key key);
+        public WireInputFunction wireInputFunction;
+          
 
-        private KeySequenceInterpreter _insertKeySequenceInterpreter;
-        private KeySequenceInterpreter _normalKeySequenceInterpreter;
-
-        public TerminalGuiRunner(AppModel appModel, EventBus eventBus,KeyMaps keyMaps, GameView gameView)
+        public TerminalGuiRunner(AppModel appModel, EventBus eventBus,GameView gameView)
         {
 
             //Projection & Command
 
             _appModel = appModel;
-            _normalKeySequenceInterpreter = new KeySequenceInterpreter(
-                keyMaps.NormalKeyMaps.SelectMany( km => km.Bindings ).ToList());
-            _insertKeySequenceInterpreter = new KeySequenceInterpreter(
-                keyMaps.InsertKeyMaps.SelectMany( km => km.Bindings ).ToList());
             _eventBus = eventBus;
             _eventBus = eventBus;
             _eventBus.Register(this, (args) =>
             {
-              if ( args is RequestEndCrossword) {
+              if ( args is RequestedEnd) {
                 RequestStop();
               }
             });
@@ -53,18 +49,11 @@ namespace UI.View
 
         protected override bool OnKeyDown(Key key)
         {
-
-            ( _, UICommand? command) = _appModel.IsInsertMode ?
-              _insertKeySequenceInterpreter.ProcessKey(key) :
-              _normalKeySequenceInterpreter.ProcessKey(key);
-
-            if (command != null) {
-              _logger.Information(command.ToString());
-              _appModel.ProcessUICommand(command);
-            }
-
+          if (wireInputFunction == null) {
+            throw new Exception("Wire input function missing");
+          }
+            wireInputFunction(key);
             return true;
-
         }
 
 

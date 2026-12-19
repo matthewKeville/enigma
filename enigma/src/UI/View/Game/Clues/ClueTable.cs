@@ -4,117 +4,89 @@ namespace UI.View.Game
     using Serilog;
     using Terminal.Gui.Drawing;
     using Terminal.Gui.Views;
+    using Terminal.Gui.ViewBase;
     using UI.Model;
+    using Enums;
+    using Event;
 
     public class ClueTable : FrameView
     {
+        public class ClueTableRow : View {
 
-        // Clue 1
-        // ---  Context Boundary ---
-        // Clue 2
-        // Clue 3
-        // Clue 4
-        // Clue 5
-        // ---  Offset Boundary ---
-        // Clue 6
-        // Clue 7
-        // ---  Offset Boundary ---
-        // Clue 8
-        // Clue 9
-        // Clue 10
-        // Clue 11
-        // ---  Context Boundary ---
-        // Clue 12
+          private GridClueModel _clue;
+          private static ILogger _logger = Logger.For<ClueTableRow>();
+          private ClueTableRowPrompt _promptLabel;
+          private Label _indexLabel;
+          private EventBus _eventBus;
 
-        
-        private int _contextRows = 10; //how many clues to show at a time
-        public int ContextRows {
-          get => _contextRows;
-          set {
-            EnsureInvariants(value,_offsetRadius);
-            _contextRows = value;
+          public ClueTableRow(GridClueModel clue,EventBus eventBus) {
+            _eventBus = eventBus;
+            Height = 1;
+            Width = Dim.Fill();
+            _clue = clue;
+            _promptLabel = new ClueTableRowPrompt(clue) { X = 3, Y = 0 };
+            string labelText = clue.Direction == Direction.Across ? $"{clue.X}" : $"{clue.Y}";
+            _indexLabel = new Label () { X = 0, Y = 0, Text = labelText, Width = Dim.Auto(DimAutoStyle.Text), Height = Dim.Auto(DimAutoStyle.Text) };
+            Add(_indexLabel);
+            Add(_promptLabel);
+            _eventBus.Register(this, (args) =>
+            {
+              // if ( args is FocusClueChangeEventArgs) {
+              // }
+            });
           }
-        }
+    
+          public class ClueTableRowPrompt : Label {
 
-        public int _offsetRadius = 4;   //the radius to trigger ContextRows refresh
-        public int OffsetRadius {
-          get => _offsetRadius;
-          set {
-            EnsureInvariants(_contextRows,value);
-            _offsetRadius = value;
+            private GridClueModel _clue;
+            private EventBus _eventBus;
+            public Scheme UnfocusedScheme = new Scheme(){ Normal = new Attribute(StandardColor.SlateGray,StandardColor.Beige)};
+            public Scheme FocusedScheme = new Scheme(){ Normal = new Attribute(StandardColor.Black,StandardColor.Beige)};
+            public Scheme CrossScheme = new Scheme(){ Normal = new Attribute(StandardColor.SlateGray,StandardColor.Beige)};
+
+            public ClueTableRowPrompt(GridClueModel clue) {
+              _clue = clue;
+              Text = clue.Prompt;
+              Width = Dim.Auto(DimAutoStyle.Text);
+              Height = Dim.Auto(DimAutoStyle.Text);
+            }
+
+            public void UpdateViewStyle() {
+              //if _clue.
+            }
+
           }
+
         }
 
         private readonly IList<GridClueModel> _clues;
-        private readonly IList<ClueTableRowLabel> _clueTableRowLabels;
-        private IList<ClueTableRowLabel> _clueTableRowLabelsContext;
-        private int _contextTop;
-        private int _contextBottom;
+        private readonly IList<ClueTableRow> _clueTableRows;
         private static ILogger _logger = Logger.For<ClueTable>();
+        private EventBus _eventBus;
+        private Scheme _baseSheme = new Scheme(){ Normal = new Attribute(StandardColor.Gray,StandardColor.Beige)};
 
-        /* 
-         * Invariant 1 : ContextRows : ContextRows <= clues.Size() 
-         * Invariant 2: OffsetRadius  : OffsetRadius < (ContextRows / 2)
-         */
-        public ClueTable(IList<GridClueModel> clues, int contextRows, int offsetRadius) {
-          _clues = clues;
-          _clueTableRowLabels = 
-            _clues.Select( x => new ClueTableRowLabel(x))
-                  .ToList();
-          EnsureInvariants(contextRows,offsetRadius);
-          _contextRows = contextRows;
-          _offsetRadius = offsetRadius;
-          _contextTop = 0;
-          _contextBottom = contextRows-1;
+        public ClueTable(IList<GridClueModel> clues, int contextRows, int offsetRadius,Direction direction,EventBus eventBus) {
 
-          _clueTableRowLabelsContext = _clueTableRowLabels
-            .Skip(_contextTop)
-            .Take(_contextRows)
-            .ToList();
+          SetScheme(_baseSheme);
 
-          for ( int i = _contextTop; i <= _contextBottom; i++ ) {
-            var crl = _clueTableRowLabels[i];
-            crl.X = 0;
-            crl.Y = i;
-            crl.Width = 40;
-            crl.Height = 1;
-            crl.Visible = true;
-            Add(crl);
-            _logger.Information("Clue Table Row Added");
-            _logger.Information($"{crl.Width},{crl.Height},{crl.X},{crl.Y}");
+          //goal is for this to be resizable, height and width
+          //minimum height = 5 1 padding, clue a, space, clue b padding, want to ensure odd heights only
+          //minimum width  = 3 idk not that important
+
+          _eventBus = eventBus;
+          _clues = clues.Where( x => x.Direction == direction).OrderBy( x => x.I).ToList();
+          _clueTableRows = _clues.Select( x => new ClueTableRow(x,_eventBus)).ToList();
+          for ( int i = 0; i < _clueTableRows.Count(); i++ ) {
+            var row = _clueTableRows[i];
+            row.X = 1;
+            row.Y = 2*i + 1;
+            Add(row);
           }
-
+          Add(new View { X = 1, Y = _clueTableRows.Count()*2 + 1, Height = 1, Width = 1}); //bottom Spacer/Margin
           Title = "Clues View";
-          SetScheme(new Scheme(){ Normal = new Attribute(StandardColor.DarkSlateGrey,StandardColor.Beige)});
           _logger.Information("Clue Table View Constructed");
           _logger.Information($"{Width},{Height},{X},{Y}");
 
-
-        }
-
-        private void EnsureInvariants(int contextRows, int offsetRadius) {
-          //pre 1
-          if ( contextRows > _clues.Count ) {
-            throw new Exception("Change Me Later");
-          }
-          //pre 2
-          if ( offsetRadius >= (ContextRows / 2) ) {
-            throw new Exception("Change Me Later");
-          }
-        } 
-
-        public class ClueTableRowLabel : Label {
-          private static ILogger _logger = Logger.For<ClueTableRowLabel>();
-          public bool IsActiveClue  {get;  set;} = false;
-          public bool IsCrossClue   {get;  set;} = false;
-          public GridClueModel Clue { get; init; }
-          public ClueTableRowLabel(GridClueModel clue) {
-            Clue  = clue;
-            Text = clue.Prompt;
-            Visible = false;
-            _logger.Information("Clue Table Row Constructed");
-            _logger.Information($"{Width},{Height},{X},{Y}");
-          }
         }
 
     }

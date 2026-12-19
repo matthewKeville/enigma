@@ -4,7 +4,6 @@ using Microsoft.Extensions.Configuration;
 using Logging;
 using Event;
 using UI.View.Game;
-using UI.View.Game.Clues;
 using UI.KeyMapping;
 using Settings.Theme;
 using Services.CrosswordService;
@@ -14,6 +13,7 @@ using Settings.App;
 using Settings.User;
 using UI.View;
 using UI.Model;
+using UI.Controller;
 
 public class Startup() {
 
@@ -24,29 +24,30 @@ public class Startup() {
     services.AddSingleton<ListCommandService, ListCommandService>();
     services.AddSingleton<StartCommandService, StartCommandService>();
     services.AddSingleton<InstallCommandService, InstallCommandService>();
-
     services.AddSingleton<CrosswordInstallerService, CrosswordInstallerService>();
     services.AddSingleton<CrosswordService, CrosswordService>();
-    services.AddSingleton<EventBus, EventBus>();
 
+    services.AddSingleton<EventBus, EventBus>();
     services.AddSingleton<KeyMaps, KeyMaps>();
     services.AddSingleton<Theme, Theme>();
-
-    services.AddSingleton<TerminalGuiRunner, TerminalGuiRunner>();
-    services.AddSingleton<GameView, GameView>();
-    services.AddSingleton<GridView, GridView>();
-    services.AddSingleton<StatusView, StatusView>();
-    services.AddSingleton<TimerView, TimerView>();
-    services.AddSingleton<KeyBindsView, KeyBindsView>();
-    services.AddSingleton<CluesView, CluesView>();
-    services.AddSingleton<CluesSingleView, CluesSingleView>();
-    services.AddSingleton<CluesSplitView, CluesSplitView>();
-
     services.AddSingleton<AppSettings,AppSettings>();
     services.AddSingleton<UserSettings,UserSettings>();
     services.AddSingleton<Settings.Settings, Settings.Settings>();
 
     services.AddSingleton<AppModel,AppModel>();
+
+    services.AddSingleton<TerminalGuiRunner, TerminalGuiRunner>();
+    services.AddSingleton<GameView, GameView>();
+    services.AddSingleton<StatusView, StatusView>();
+    services.AddSingleton<TimerView, TimerView>();
+
+    services.AddSingleton<AppController, AppController>();
+
+    // services.AddSingleton<GridView, GridView>();
+    // services.AddSingleton<KeyBindsView, KeyBindsView>();
+    // services.AddSingleton<CluesView, CluesView>();
+    // services.AddSingleton<CluesSingleView, CluesSingleView>();
+    // services.AddSingleton<CluesSplitView, CluesSplitView>();
 
   }
 

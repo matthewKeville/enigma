@@ -6,8 +6,7 @@ namespace UI.View.Game
     using Terminal.Gui.Views;
     using UI.Model;
     using Terminal.Gui.Drawing;
-    using ColorHelper;
-    using Terminal.Gui.ViewBase;
+    using Enums;
 
     public class GameView : FrameView {
 
@@ -26,7 +25,7 @@ namespace UI.View.Game
           Height = 80;
           SetScheme(new Scheme(){ Normal = new Attribute(StandardColor.Aquamarine,StandardColor.DeepPink)});
           Add(_statusView);
-          ClueTable ctable = new ClueTable(_appModel.GameModel.GridModel.GridClueModels,10,4);
+          ClueTable ctable = new ClueTable(_appModel.GameModel.GridModel.GridClueModels,10,4,Direction.Across,_eventBus);
           ctable.X = 40;
           ctable.Width = 40;
           ctable.Height = 40;

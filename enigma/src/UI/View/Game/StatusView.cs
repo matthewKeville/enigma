@@ -5,9 +5,9 @@ namespace UI.View.Game
     using Terminal.Gui.ViewBase;
     using Terminal.Gui.Drawing;
     using UI.Model;
-    using static Event.Events;
     using Serilog;
     using Logging;
+    using static Event.GridModelEvents;
 
     public class StatusView : FrameView
     {
