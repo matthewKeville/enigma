@@ -54,7 +54,9 @@ namespace UI.View.Game
             Add(_timerView,_charCheckCountLabel,_wordCheckCountLabel,_puzzleCheckCountLabel,oneCellVSpacer);
 
             _logger.Information("Status View Constructed");
-            _logger.Information($"{Width},{Height},{X},{Y}");
+            _logger.Information($"Frame {Width},{Height},{X},{Y}");
+            _logger.Information($"Viewport {Viewport.Width},{Viewport.Height},{Viewport.X},{Viewport.Y}");
+            _logger.Information($"Content Size {GetContentSize()}");
 
 
         }

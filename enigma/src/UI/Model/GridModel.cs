@@ -117,9 +117,9 @@ namespace UI.Model
         public String Answer;
         public GridClueModel Next;
         public GridClueModel Prev;
-        // List<GridCharModel> gridCharModels (clue should be able to delete, edit its gridchars)
         public WrapRef<GridClueModel> ActiveClueModelRef; //Puzzle Active Clue
         public WrapRef<GridClueModel> CrossClueModelRef;  //Puzzle Cross Clue
+        public List<GridCharModel> GridCharModels;
 
         public GridClueModel(Clue clue,WrapRef<GridClueModel> activeClueModelRef,WrapRef<GridClueModel> crossClueModelRef)
         {
@@ -140,6 +140,25 @@ namespace UI.Model
 
         public Boolean HasPrevious() {
           return Prev != null;
+        }
+
+        public Boolean IsActiveClue() {
+          return ActiveClueModelRef.Value == this;
+        }
+
+        public Boolean IsCrossClue() {
+          return CrossClueModelRef.Value == this;
+        }
+
+        public override string ToString()
+        {
+            return $"X:{X} Y:{Y} I:{I} S:{Size} D:{Direction}"
+              +    $"{Prompt}"
+              +    $"ACMR.I {ActiveClueModelRef.Value.I} "
+              +    $"CCMR.I {CrossClueModelRef.Value.I} "
+              +    $"NC.X,NC.Y,NC.I {Next?.X??-1},{Next?.Y??-1},{Next?.I??-1}"
+              +    $"PC.X,PC.Y,PC.I {Prev?.X??-1},{Prev?.Y??-1},{Prev?.I??-1}";
+            
         }
 
     }
@@ -201,6 +220,18 @@ namespace UI.Model
 
         }
 
+        private List<GridCharModel> calculateGridClueModelGridCharModels(GridClueModel gridClueModel,List<GridCharModel> gridCharModels) {
+          if ( gridClueModel.Direction == Direction.Across ) {
+            int xo = gridClueModel.X;
+            int xf = gridClueModel.X + gridClueModel.Answer.Length - 1;
+            return gridCharModels.Where( chm => xo <= chm.X && chm.X <= xf ).OrderBy( chm => chm.X ).ToList();
+          } else {
+            int yo = gridClueModel.Y;
+            int yf = gridClueModel.Y + gridClueModel.Answer.Length - 1;
+            return gridCharModels.Where( chm => yo <= chm.Y && chm.Y <= yf ).OrderBy( chm => chm.Y ).ToList();
+          }
+        }
+
         public GridModel(List<GridChar> gridChars, List<Clue> clues, int rowCount, int columnCount)
         {
             ColumnCount = columnCount;
@@ -256,6 +287,7 @@ namespace UI.Model
                 GridCharModels.Add(gcm);
             }
 
+            //Cross Link GridCharModels to GridClueModels
             foreach (GridCharModel gcm in GridCharModels)
             {
               //Link GridCharModels (Left/Right/Up/Down)
@@ -265,6 +297,11 @@ namespace UI.Model
               gcm.Right = GridCharModels.FirstOrDefault(m => m?.X == gcm.X + 1 && m?.Y == gcm.Y, null);
               //Link GridCharModels (AcrossClue,DownClue)
               (gcm.AcrossClue, gcm.DownClue) = calculateGridCharModelClueParticipation(gcm,GridClueModels);
+            }
+
+            //Cross Link GridClueModels to GridCharModels
+            foreach (GridClueModel gcm in GridClueModels) {
+              gcm.GridCharModels = calculateGridClueModelGridCharModels(gcm,GridCharModels);
             }
 
 
@@ -377,12 +414,27 @@ namespace UI.Model
 
         public void MoveNextClue()
         {
-            //MoveClue(false);
+            MoveClue(true);
         }
 
         public void MovePrevClue()
         {
-            //MoveClue(true);
+            MoveClue(false);
+        }
+
+        private void MoveClue(bool next) {
+
+          if (next && ActiveGridClueModelRef.Value.HasNext()) {
+            ActiveGridClueModelRef.Value = ActiveGridClueModelRef.Value.Next;
+            ActiveGridCharModelRef.Value = ActiveGridClueModelRef.Value.GridCharModels.First();
+          }
+
+          if (!next && ActiveGridClueModelRef.Value.HasPrevious()) {
+            ActiveGridClueModelRef.Value = ActiveGridClueModelRef.Value.Prev;
+            ActiveGridCharModelRef.Value = ActiveGridClueModelRef.Value.GridCharModels.First();
+          }
+          _logger.Information($"{ActiveGridClueModelRef.Value}");
+
         }
 
         // public void MoveClueEnd()

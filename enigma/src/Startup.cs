@@ -17,7 +17,7 @@ using UI.Controller;
 
 public class Startup() {
 
-  public static void AddServices(IServiceCollection services) {
+  public static void AddServices(IServiceCollection services,bool debug) {
 
     services.AddSingleton<DatabaseContext, DatabaseContext>();
 
@@ -37,7 +37,13 @@ public class Startup() {
     services.AddSingleton<AppModel,AppModel>();
 
     services.AddSingleton<TerminalGuiRunner, TerminalGuiRunner>();
-    services.AddSingleton<GameView, GameView>();
+
+    if ( debug ) {
+      services.AddSingleton<AbstractGameView, DebugGameView>();
+    } else {
+      services.AddSingleton<AbstractGameView, GameView>();
+    }
+
     services.AddSingleton<StatusView, StatusView>();
     services.AddSingleton<TimerView, TimerView>();
 

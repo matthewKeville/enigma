@@ -14,7 +14,7 @@ try {
   HostApplicationBuilder builder = Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings());
   IServiceCollection services = builder.Services;
   IConfigurationBuilder config = builder.Configuration;
-  Startup.AddServices(services);
+  Startup.AddServices(services,true);
   Startup.AddConfigs(config);
   Startup.AddTerminalGuiApplicationService(services);
   host = builder.Build();

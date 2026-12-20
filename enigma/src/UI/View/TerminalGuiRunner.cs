@@ -14,14 +14,14 @@ namespace UI.View
     {
 
         private EventBus _eventBus;
-        private GameView _gameView;
+        private AbstractGameView _gameView;
         private AppModel _appModel;
         private static ILogger _logger = Logger.For<TerminalGuiRunner>();
         public delegate void WireInputFunction(Key key);
         public WireInputFunction wireInputFunction;
           
 
-        public TerminalGuiRunner(AppModel appModel, EventBus eventBus,GameView gameView)
+        public TerminalGuiRunner(AppModel appModel, EventBus eventBus,AbstractGameView gameView)
         {
 
             //Projection & Command
@@ -49,6 +49,11 @@ namespace UI.View
 
         protected override bool OnKeyDown(Key key)
         {
+
+          if ( _gameView.IsDebug() && key == Key.Tab ) {
+            return false;
+          }
+
           if (wireInputFunction == null) {
             throw new Exception("Wire input function missing");
           }
