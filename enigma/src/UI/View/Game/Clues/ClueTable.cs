@@ -11,19 +11,18 @@ namespace UI.View.Game
     using static Event.GridModelEvents;
     using System.Drawing;
     using Entity;
+    using static Enums.Directions;
 
     public class ClueTable : FrameView
     {
 
         private readonly AppModel _appModel;
         public readonly IList<ClueTableRow> _clueTableRows;
-        public readonly int VMargin = 1; //Content Space Margin
         public readonly int VGap = 1;    //Gap Between Rows
         private static ILogger _logger = Logger.For<ClueTable>();
         private EventBus _eventBus;
 
-        public ClueTable(AppModel appModel, int contextRows, int offsetRadius,Direction direction,EventBus eventBus) {
-
+        public ClueTable(AppModel appModel, Direction direction,EventBus eventBus) {
 
           _appModel = appModel;
           _eventBus = eventBus;
@@ -40,13 +39,21 @@ namespace UI.View.Game
               }
 
               //Is Focused Clue in Viewport?
-              if (RowInViewport(row) && row != _clueTableRows[^1] ) {
-                ScrollVertical( ( row.Frame.Y > (Viewport.Location.Y + (Viewport.Size.Height/2)) ? 1 : -1) * (VGap+1) );
-              //NO
+              ////Scroll Up off by 2 sometimes idk, skips a clue
+              if ( !RowInViewport(row))  {
+                if  (row.Frame.Y < Viewport.Location.Y) { // ABOVE VIEWPORT 
+                  var yf = row.Frame.Y - Viewport.Size.Height;
+                  var dy = yf - Viewport.Location.Y;
+                  ScrollVertical(dy);
+                  _logger.Information($"Scrolling UP ${dy}");
+                } else { // BELOW VIEWPORT
+                  var yf = row.Frame.Y;
+                  var dy = yf - Viewport.Location.Y;
+                  ScrollVertical(dy);
+                  _logger.Information($"Scrolling Down {dy}");
+                }
               } else {
-                var yf = row.Frame.Y;
-                var df = yf - Viewport.Location.Y;
-                ScrollVertical(df);
+                  _logger.Information($"in viewport");
               }
 
             }
@@ -66,7 +73,7 @@ namespace UI.View.Game
           for ( int i = 0; i < _clueTableRows.Count(); i++ ) {
             var row = _clueTableRows[i];
             row.X = 1;
-            row.Y = (VGap+1)*i + VMargin;
+            row.Y = (VGap+1)*i;
             Add(row);
           }
 
@@ -115,8 +122,8 @@ namespace UI.View.Game
 
             private GridClueModel _clue;
             public Scheme UnfocusedScheme = new Scheme(){ Normal = new Attribute(StandardColor.SlateGray,StandardColor.Beige)};
-            public Scheme FocusedScheme = new Scheme(){ Normal = new Attribute(StandardColor.Yellow,StandardColor.Beige)};
-            public Scheme CrossScheme = new Scheme(){ Normal = new Attribute(StandardColor.SlateGray,StandardColor.Beige)};
+            public Scheme FocusedScheme = new Scheme(){ Normal = new Attribute(StandardColor.Green,StandardColor.Beige)};
+            public Scheme CrossScheme = new Scheme(){ Normal = new Attribute(StandardColor.Blue,StandardColor.Beige)};
 
             public ClueTableRowPrompt(GridClueModel clue) {
               _clue = clue;
@@ -133,7 +140,6 @@ namespace UI.View.Game
               } else {
                 SetScheme(UnfocusedScheme);
               }
-              SetNeedsDraw();
             }
 
           }

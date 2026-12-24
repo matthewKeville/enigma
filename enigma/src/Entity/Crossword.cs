@@ -1,4 +1,5 @@
 using Enums;
+using static Enums.Directions;
 
 namespace Entity {
 

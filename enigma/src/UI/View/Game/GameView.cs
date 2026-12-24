@@ -9,6 +9,7 @@ namespace UI.View.Game
     using Enums;
     using Terminal.Gui.ViewBase;
     using Terminal.Gui.Input;
+    using static Enums.Directions;
 
     public abstract class AbstractGameView : FrameView {
       public abstract bool IsDebug();
@@ -31,8 +32,6 @@ namespace UI.View.Game
           Height = 80;
           SetScheme(new Scheme(){ Normal = new Attribute(StandardColor.Aquamarine,StandardColor.DeepPink)});
           Add(_statusView);
-          ClueTable ctable = new (_appModel,10,4,Direction.Across,_eventBus) { X = 5, Y = 4, Width = Dim.Percent(50), Height = Dim.Percent(40) };
-          Add(ctable);
           _logger.Information("Game View Constructed");
           _logger.Information($"{Width},{Height},{X},{Y}");
         }
@@ -85,11 +84,13 @@ namespace UI.View.Game
         } 
 
         private void SetUpSubviews() {
-          ClueTable ctable = new (_appModel,10,4,Direction.Across,_eventBus);
+          ClueTable ctable = new (_appModel,Direction.Across,_eventBus);
           ctable.Width = Dim.Percent(50);
           ctable.Height = Dim.Percent(50);
+          CluesSingleView csv = new CluesSingleView(_appModel,_eventBus) { Width = Dim.Percent(100), Height = Dim.Percent(100) };
           Add(_statusView);
           Add(ctable);
+          Add(csv);
           _subviewIndex = SubViews.Count;
           SetActiveSubview();
         }

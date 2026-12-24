@@ -3,26 +3,12 @@ using Enums;
 using Logging;
 using Serilog;
 using Utils;
+using static Enums.Directions;
+using static UI.Model.IGridModel;
 
 namespace UI.Model
 {
 
-    //ActiveClue
-    //CrossClue
-    //ActiveGridChar
-
-    public enum GridCharStatus {
-      UNKNOWN,
-      INCORRECT,
-      CORRECT
-    }
-
-    public enum GridMove {
-      UP,
-      DOWN,
-      LEFT,
-      RIGHT
-    }
 
     public class GridCharModel
     {
@@ -38,13 +24,15 @@ namespace UI.Model
         public GridCharModel? Down;
         public GridCharModel? Left;
         public GridCharModel? Right;
-        public GridClueModel? AcrossClue;
-        public GridClueModel? DownClue;
+
         public WrapRef<GridCharModel> ActiveGridCharModelRef;
+
+        private readonly GridClueModel? _acrossClue;
+        private readonly GridClueModel? _downClue;
 
         private static ILogger _logger = Logger.For<GridCharModel>();
 
-        public GridCharModel(GridChar gridChar,WrapRef<GridCharModel> activeGridCharModelRef)
+        public GridCharModel(GridChar gridChar,WrapRef<GridCharModel> activeGridCharModelRef,GridClueModel? acrossClue,GridClueModel? downClue)
         {
             X = gridChar.X;
             Y = gridChar.Y;
@@ -53,6 +41,8 @@ namespace UI.Model
             IsBlock = gridChar.IsBlock;
             KnownChars = gridChar.KnownChars;
             ActiveGridCharModelRef = activeGridCharModelRef;
+            _acrossClue = acrossClue;
+            _downClue = downClue;
         }
 
         public GridCharStatus Status() {
@@ -101,8 +91,12 @@ namespace UI.Model
         public Boolean HasLeft() { return Left != null; }
         public Boolean HasRight() { return Right != null; }
         public Boolean HasDown() { return Down != null; }
-        public Boolean IsInAcrossClue() { return AcrossClue != null; }
-        public Boolean IsInDownClue() { return DownClue != null; }
+        public Boolean HasClue(Direction direction) {
+          return direction == Direction.Across ? _acrossClue != null : _downClue != null;
+        }
+        public GridClueModel? GetClue(Direction direction) {
+          return direction == Direction.Across ? _acrossClue : _downClue;
+        }
 
     }
 
@@ -117,11 +111,12 @@ namespace UI.Model
         public String Answer;
         public GridClueModel Next;
         public GridClueModel Prev;
-        public WrapRef<GridClueModel> ActiveClueModelRef; //Puzzle Active Clue
-        public WrapRef<GridClueModel> CrossClueModelRef;  //Puzzle Cross Clue
         public List<GridCharModel> GridCharModels;
 
-        public GridClueModel(Clue clue,WrapRef<GridClueModel> activeClueModelRef,WrapRef<GridClueModel> crossClueModelRef)
+        private readonly GridClueModelResolver _resolveActiveClue;
+        private readonly GridClueModelResolver _resolveCrossClue;
+
+        public GridClueModel(Clue clue,GridClueModelResolver activeClueResolver, GridClueModelResolver crossClueResolver)
         {
             this.X = clue.X;
             this.Y = clue.Y;
@@ -130,8 +125,8 @@ namespace UI.Model
             this.Prompt = clue.Prompt;
             this.Answer = clue.Answer;
             this.Size = clue.Answer.Count();
-            this.ActiveClueModelRef = activeClueModelRef;
-            this.CrossClueModelRef = crossClueModelRef;
+            this._resolveActiveClue = activeClueResolver;
+            this._resolveCrossClue = crossClueResolver;
         }
 
         public Boolean HasNext() {
@@ -143,19 +138,17 @@ namespace UI.Model
         }
 
         public Boolean IsActiveClue() {
-          return ActiveClueModelRef.Value == this;
+          return this != _resolveActiveClue();
         }
 
         public Boolean IsCrossClue() {
-          return CrossClueModelRef.Value == this;
+          return this != _resolveCrossClue();
         }
 
         public override string ToString()
         {
             return $"X:{X} Y:{Y} I:{I} S:{Size} D:{Direction}"
               +    $"{Prompt}"
-              +    $"ACMR.I {ActiveClueModelRef.Value.I} "
-              +    $"CCMR.I {CrossClueModelRef.Value.I} "
               +    $"NC.X,NC.Y,NC.I {Next?.X??-1},{Next?.Y??-1},{Next?.I??-1}"
               +    $"PC.X,PC.Y,PC.I {Prev?.X??-1},{Prev?.Y??-1},{Prev?.I??-1}";
             
@@ -164,91 +157,48 @@ namespace UI.Model
     }
 
     //CrosswordModel
-    public class GridModel
+    public class GridModel : IGridModel
     {
 
         public List<GridClueModel> GridClueModels;
         public List<GridCharModel> GridCharModels;
-
-        public Direction ActiveDirection = Direction.Across;
+        public Direction ActiveDirection;
         public WrapRef<GridCharModel> ActiveGridCharModelRef;
-        public WrapRef<GridClueModel> ActiveGridClueModelRef;
-        public WrapRef<GridClueModel> CrossGridClueModelRef;
-
-
         public int crosswordId;
         public int ColumnCount = 0;
         public int RowCount = 0;
-
         public int WordCheckCount;
-
         private static ILogger _logger = Logger.For<GridModel>();
 
-        private (GridClueModel? Across,GridClueModel? Down) calculateGridCharModelClueParticipation(GridCharModel gridCharModel,List<GridClueModel> gridClueModels) {
+        public GridClueModelResolver ResolveActiveClue;
+        public GridClueModelResolver ResolveCrossClue;
 
-          var chm = gridCharModel;
-
-          GridClueModel acrossClueModel = null;
-          foreach (GridClueModel clm in gridClueModels.Where( clm => clm.Direction == Direction.Across).ToList()) {
-            if ( chm.Y != clm.Y ) {
-              continue;
-            }
-            int xf = clm.X + clm.Answer.Length - 1;
-            if ( clm.X <= chm.X && chm.X <= xf ) {
-              if (acrossClueModel != null) {
-                throw new Exception("GridModel Error, GridClueModel Participates in Multiple Across Clues");
-              }
-              acrossClueModel = clm;
-            }
-          }
-
-          GridClueModel downClueModel = null;
-          foreach (GridClueModel clm in gridClueModels.Where( clm => clm.Direction == Direction.Down).ToList()) {
-            if ( chm.X != clm.X ) {
-              continue;
-            }
-            int yf = clm.Y + clm.Answer.Length - 1;
-            if ( clm.Y <= chm.Y && chm.Y <= yf ) {
-              if (downClueModel != null) {
-                throw new Exception("GridModel Error, GridClueModel Participates in Multiple Down Clues");
-              }
-              downClueModel = clm;
-            }
-          }
-
-          return (acrossClueModel,downClueModel);
-
-        }
-
-        private List<GridCharModel> calculateGridClueModelGridCharModels(GridClueModel gridClueModel,List<GridCharModel> gridCharModels) {
-          if ( gridClueModel.Direction == Direction.Across ) {
-            int xo = gridClueModel.X;
-            int xf = gridClueModel.X + gridClueModel.Answer.Length - 1;
-            return gridCharModels.Where( chm => xo <= chm.X && chm.X <= xf ).OrderBy( chm => chm.X ).ToList();
-          } else {
-            int yo = gridClueModel.Y;
-            int yf = gridClueModel.Y + gridClueModel.Answer.Length - 1;
-            return gridCharModels.Where( chm => yo <= chm.Y && chm.Y <= yf ).OrderBy( chm => chm.Y ).ToList();
-          }
-        }
 
         public GridModel(List<GridChar> gridChars, List<Clue> clues, int rowCount, int columnCount)
         {
+
             ColumnCount = columnCount;
             RowCount = rowCount;
-
             ActiveGridCharModelRef = new WrapRef<GridCharModel>() { Value = null };
-            ActiveGridClueModelRef = new WrapRef<GridClueModel>() { Value = null };
-            CrossGridClueModelRef = new WrapRef<GridClueModel>() { Value = null };
 
+            ////////////////////////////////////////////////////////////////////////////////
+            // Delegates
+
+            ResolveActiveClue = () => ActiveGridCharModelRef?.Value.GetClue(ActiveDirection) ?? null;
+            ResolveCrossClue = () => ActiveGridCharModelRef?.Value.GetClue(ActiveDirection == Direction.Across ? Direction.Down : Direction.Across) ?? null;
+
+            ////////////////////////////////////////////////////////////////////////////////
             //Build Clue Models
+            
             GridClueModels = new();
             foreach (Clue clue in clues)
             {
-                GridClueModels.Add(new GridClueModel(clue,ActiveGridClueModelRef,CrossGridClueModelRef));
+                GridClueModels.Add(new GridClueModel(clue,ResolveActiveClue,ResolveCrossClue));
             }
 
+            ////////////////////////////////////////////////////////////////////////////////
             //Link Across Clue Models (Next/Prev)
+            
             var AcrossGridClueModels = GridClueModels.Where( gcm => gcm.Direction == Direction.Across ).ToList();
             if (AcrossGridClueModels.Count == 2) {
               AcrossGridClueModels[0].Next = AcrossGridClueModels[1];
@@ -263,7 +213,9 @@ namespace UI.Model
               AcrossGridClueModels[^1].Prev = AcrossGridClueModels[^2];
             }
 
+            ////////////////////////////////////////////////////////////////////////////////
             //Link Down Clue Models (Next/Prev)
+
             var DownGridClueModels = GridClueModels.Where( gcm => gcm.Direction == Direction.Down ).ToList();
             if (DownGridClueModels.Count == 2) {
               DownGridClueModels[0].Next = DownGridClueModels[1];
@@ -279,15 +231,21 @@ namespace UI.Model
             }
 
 
+            ////////////////////////////////////////////////////////////////////////////////
             //Build GridCharModels
+
             GridCharModels = new();
             foreach (GridChar gc in gridChars)
             {
-                var gcm = new GridCharModel(gc,ActiveGridCharModelRef);
+                //Link GridCharModels (AcrossClue,DownClue)
+                (var acrossClue, var downClue) = calculateGridCharModelClueParticipation(gc,GridClueModels);
+                var gcm = new GridCharModel(gc,ActiveGridCharModelRef,acrossClue,downClue);
                 GridCharModels.Add(gcm);
             }
 
+            ////////////////////////////////////////////////////////////////////////////////
             //Cross Link GridCharModels to GridClueModels
+
             foreach (GridCharModel gcm in GridCharModels)
             {
               //Link GridCharModels (Left/Right/Up/Down)
@@ -295,122 +253,92 @@ namespace UI.Model
               gcm.Down = GridCharModels.FirstOrDefault(m => m?.X == gcm.X && m?.Y == gcm.Y + 1, null);
               gcm.Left = GridCharModels.FirstOrDefault(m => m?.X == gcm.X - 1 && m?.Y == gcm.Y, null);
               gcm.Right = GridCharModels.FirstOrDefault(m => m?.X == gcm.X + 1 && m?.Y == gcm.Y, null);
-              //Link GridCharModels (AcrossClue,DownClue)
-              (gcm.AcrossClue, gcm.DownClue) = calculateGridCharModelClueParticipation(gcm,GridClueModels);
             }
 
+            ////////////////////////////////////////////////////////////////////////////////
             //Cross Link GridClueModels to GridCharModels
+
             foreach (GridClueModel gcm in GridClueModels) {
               gcm.GridCharModels = calculateGridClueModelGridCharModels(gcm,GridCharModels);
             }
 
 
+            ////////////////////////////////////////////////////////////////////////////////
+            // Initial State Setup
+
             ActiveGridCharModelRef.Value =  GridCharModels.Where( gcm => !gcm.IsBlock).First();
             var agcm = ActiveGridCharModelRef.Value;
-            if (agcm == null || (!agcm.IsInAcrossClue() && !agcm.IsInDownClue())) {
+            if (agcm == null || (!agcm.HasClue(Direction.Across) && !agcm.HasClue(Direction.Down))) {
               throw new Exception("GridModel Error, Unable to locate starting clue");
             }
-
-            if (agcm.IsInAcrossClue()) {
-              ActiveDirection = Direction.Across;
-              ActiveGridClueModelRef.Value = agcm.AcrossClue!;
-              CrossGridClueModelRef.Value = agcm.DownClue!;
-            } else {
-              ActiveDirection = Direction.Down;
-              ActiveGridClueModelRef.Value = agcm.DownClue!;
-              CrossGridClueModelRef.Value = agcm.AcrossClue!;
-            }
+            ActiveDirection = agcm.HasClue(Direction.Across) ? Direction.Across : Direction.Down;
 
         }
 
+        ////////////////////////////////////////////////////////////////////////////////
+        // Interface IMPL
+        ////////////////////////////////////////////////////////////////////////////////
 
-        // public List<GridCharModel> ActiveWordChars()
-        // {
-        //     return getWordChars(ActiveGridCharRef.Value, ActiveDirection);
-        // }
-        //
-        // public List<GridCharModel> CrossWordChars()
-        // {
-        //     Direction cross = ActiveDirection == Direction.Across ? Direction.Down : Direction.Across;
-        //     return getWordChars(ActiveGridCharRef.Value, cross);
-        // }
-
-        /**
-        private void ComputeActiveOrientationChanges(Direction nextDirection,GridCharModel nextActiveGridCharModel, GridClueModel nextActiveGridClueModel) {
-          Boolean OrientationChange = ActiveDirection == nextDirection;
-          Boolean ActiveGridCharModelChange = ActiveGridCharModelRef.Value == nextActiveGridCharModel;
-          Boolean ActiveGridClueModelChange = ActiveGridClueModelRef.Value == nextActiveGridClueModel;
-          if (OrientationChange){
-            //Broadcast
-          }
-          if (ActiveGridCharModelChange) {
-            //Broadcast
-          }
-          if( ActiveGridClueModelChange) {
-            //Broadcast
-          }
+        public GridCharModel GetActiveChar() {
+          return ActiveGridCharModelRef.Value;
         }
-        */
+        public Direction GetDirection() {
+          return ActiveDirection;
+        }
+        public GridClueModel GetActiveClue() {
+          return ResolveActiveClue();
+        }
+        public GridClueModel GetCrossClue() {
+          return ResolveCrossClue();
+        }
 
         //return if Move was Successful
         public bool Move(GridMove gridMove) {
-          switch (gridMove) {
+
+          GridCharModel updatedGridCharModel = null;
+
+          // can we move?
+
+          switch (gridMove) { 
+
             case GridMove.UP:
-              if (!ActiveGridCharModelRef.Value.Up?.IsBlock ?? false)
-              {
-                  ActiveGridCharModelRef.Value = ActiveGridCharModelRef.Value.Up!;
-                  return true;
+              if (!ActiveGridCharModelRef.Value.Up?.IsBlock ?? false) {
+                  updatedGridCharModel = ActiveGridCharModelRef.Value.Up!;
               }
-              return false;
+              break;
             case GridMove.DOWN:
-              if (!ActiveGridCharModelRef.Value.Down?.IsBlock ?? false)
-              {
-                  ActiveGridCharModelRef.Value = ActiveGridCharModelRef.Value.Down!;
-                  return true;
+              if (!ActiveGridCharModelRef.Value.Down?.IsBlock ?? false) {
+                  updatedGridCharModel = ActiveGridCharModelRef.Value.Down!;
               }
-              return false;
+              break;
             case GridMove.LEFT:
-              if (!ActiveGridCharModelRef.Value.Left?.IsBlock ?? false)
-              {
-                  ActiveGridCharModelRef.Value = ActiveGridCharModelRef.Value.Left!;
-                  return true;
+              if (!ActiveGridCharModelRef.Value.Left?.IsBlock ?? false) {
+                  updatedGridCharModel  = ActiveGridCharModelRef.Value.Left!;
               }
-              return false;
+              break;
             case GridMove.RIGHT:
               if (!ActiveGridCharModelRef.Value.Right?.IsBlock ?? false)
               {
-                  ActiveGridCharModelRef.Value = ActiveGridCharModelRef.Value.Right!;
-                  return true;
+                  updatedGridCharModel  = ActiveGridCharModelRef.Value.Right!;
               }
-              return false;
+              break;
             default:
               throw new Exception("Impossible");
           }
-        }
 
-        // //Jump To Clue Ordinal
-        // public void JumpClue(int i)
-        // {
-        //     GridClueModel? clueModel = GridClueModels
-        //       .Where(gcm => gcm.Direction == ActiveDirection)
-        //       .Where(gcm => gcm.I == i)
-        //       .FirstOrDefault();
-        //     if (clueModel is null)
-        //     {
-        //         _logger.Error($"no clue found for ordinal {i}");
-        //         return;
-        //     }
-        //
-        //     GridCharModel? clueStartCharModel = GridCharModels
-        //       .Find(gcm => gcm.X == clueModel.X && gcm.Y == clueModel.Y);
-        //     if (clueStartCharModel is null)
-        //     {
-        //         _logger.Error($"coudln't find start GridCharModel for clue {i}");
-        //         return;
-        //     }
-        //     ActiveGridCharModelRef.Value = clueStartCharModel;
-        //
-        // }
+          if (updatedGridCharModel == null) {
+            return false;
+          }
+
+          // did moving force orientation change?
+          if (!updatedGridCharModel.HasClue(ActiveDirection)) {
+            ActiveDirection = Directions.Swap(ActiveDirection);
+          }
+          ActiveGridCharModelRef.Value = updatedGridCharModel;
+          return true;
+
+
+        }
 
         public void MoveNextClue()
         {
@@ -422,152 +350,13 @@ namespace UI.Model
             MoveClue(false);
         }
 
-        private void MoveClue(bool next) {
 
-          if (next && ActiveGridClueModelRef.Value.HasNext()) {
-            ActiveGridClueModelRef.Value = ActiveGridClueModelRef.Value.Next;
-            ActiveGridCharModelRef.Value = ActiveGridClueModelRef.Value.GridCharModels.First();
+        public void SwapActiveDirection()
+        {
+          if (ActiveGridCharModelRef.Value.HasClue(Directions.Swap(ActiveDirection))) {
+            ActiveDirection = Directions.Swap(ActiveDirection);
           }
-
-          if (!next && ActiveGridClueModelRef.Value.HasPrevious()) {
-            ActiveGridClueModelRef.Value = ActiveGridClueModelRef.Value.Prev;
-            ActiveGridCharModelRef.Value = ActiveGridClueModelRef.Value.GridCharModels.First();
-          }
-          _logger.Information($"{ActiveGridClueModelRef.Value}");
-
         }
-
-        // public void MoveClueEnd()
-        // {
-        //     MoveInClue(true);
-        // }
-        //
-        // public void MoveClueStart()
-        // {
-        //     MoveInClue(false);
-        // }
-        //
-        // //Move to the next character c in the current word,
-        // //if it exists
-        // public void FindChar(char c)
-        // {
-        //     var wordChars = getWordChars(ActiveGridCharModelRef.Value, ActiveDirection);
-        //     int index = wordChars.IndexOf(ActiveGridCharModelRef.Value) + 1;
-        //     while (index < wordChars.Count)
-        //     {
-        //         GridCharModel gcm = wordChars[index];
-        //         if (gcm.UserChar == c)
-        //         {
-        //             ActiveGridCharModelRef.Value = gcm;
-        //             return;
-        //         }
-        //         index++;
-        //     }
-        // }
-        // //Move to the prev character c in the current word,
-        // //if it exists
-        // public void FindReverseChar(char c)
-        // {
-        //     var wordChars = getWordChars(ActiveGridCharModelRef.Value, ActiveDirection);
-        //     wordChars.ForEach(wc => wc.Dump());
-        //     int index = wordChars.IndexOf(ActiveGridCharModelRef.Value) - 1;
-        //     while (index >= 0)
-        //     {
-        //         GridCharModel gcm = wordChars[index];
-        //         if (gcm.UserChar == c)
-        //         {
-        //             ActiveGridCharModelRef.Value = gcm;
-        //             return;
-        //         }
-        //         index--;
-        //     }
-        // }
-        //
-        // public void SwapActiveDirection()
-        // {
-        //     if (ActiveDirection == Direction.Across)
-        //     {
-        //         ActiveDirection = Direction.Down;
-        //     }
-        //     else
-        //     {
-        //         ActiveDirection = Direction.Across;
-        //     }
-        // }
-        //
-        // public void InsertChar(char c)
-        // {
-        //     ActiveGridCharModelRef.Value.UserChar = c;
-        //     if (ActiveDirection == Direction.Across)
-        //     {
-        //         if (!(ActiveGridCharModelRef.Value.Right?.IsBlock ?? true))
-        //         {
-        //             ActiveGridCharModelRef.Value = ActiveGridCharModelRef.Value.Right;
-        //         }
-        //     }
-        //     else
-        //     {
-        //         if (!(ActiveGridCharModelRef.Value.Down?.IsBlock ?? true))
-        //         {
-        //             ActiveGridCharModelRef.Value = ActiveGridCharModelRef.Value.Down;
-        //         }
-        //     }
-        // }
-        //
-        // public void ReplaceChar(char c)
-        // {
-        //     ActiveGridCharModelRef.Value.UserChar = c;
-        // }
-        //
-        // public void DeleteChar(bool moveBackChar)
-        // {
-        //     ActiveGridCharModelRef.Value.UserChar = ' ';
-        //     if (moveBackChar)
-        //     {
-        //         if (ActiveDirection == Direction.Across)
-        //         {
-        //             if (!ActiveGridCharModelRef.Value.Left?.IsBlock ?? false)
-        //             {
-        //                 ActiveGridCharModelRef.Value = ActiveGridCharModelRef.Value.Left!;
-        //             }
-        //         }
-        //         else
-        //         {
-        //             if (!ActiveGridCharModelRef.Value.Up?.IsBlock ?? false)
-        //             {
-        //                 ActiveGridCharModelRef.Value = ActiveGridCharModelRef.Value.Up!;
-        //             }
-        //         }
-        //     }
-        // }
-        //
-        // // Delete the characters from the current ActiveGridCharModelRef.Value to
-        // // the end of the current clue
-        // public void DeleteWord()
-        // {
-        //     var wordChars = getWordChars(ActiveGridCharModelRef.Value, ActiveDirection);
-        //     var selectIndex = wordChars.IndexOf(ActiveGridCharModelRef.Value);
-        //     while (selectIndex < wordChars.Count())
-        //     {
-        //         wordChars[selectIndex].UserChar = ' ';
-        //         selectIndex++;
-        //     }
-        // }
-        //
-        // // Delete all the characters from the current clue,
-        // // and move the selection to the beginning word character
-        // public void DeleteInnerWord()
-        // {
-        //     var wordChars = getWordChars(ActiveGridCharModelRef.Value, ActiveDirection);
-        //     var index = 0;
-        //     while (index < wordChars.Count())
-        //     {
-        //         wordChars[index].UserChar = ' ';
-        //         index++;
-        //     }
-        //     ActiveGridCharModelRef.Value = wordChars.First();
-        // }
-        //
 
         public bool IsComplete()
         {
@@ -690,6 +479,86 @@ namespace UI.Model
         //     List<GridCharModel> wordChars = getWordChars(ActiveGridCharModelRef.Value, ActiveDirection);
         //     ActiveGridCharModelRef.Value = end ? wordChars.Last() : wordChars.First();
         // }
+        
+        /** Make sure ActiveGridCharModelRef, ActiveGridClueCharModel, CrossGridClueModelRef are consistent,
+         * throw error if false
+        */
+        // private void  EnsureConsistentState() {
+        //   if (  ActiveGridClueModelRef.Value.Direction == Direction.Across ) {
+        //     if ( !ActiveGridCharModelRef.Value.IsInAcrossClue() ) {
+        //       throw new Exception("GridModel state is inconsist : ActiveGridChar in current Orientation does not map to a Across Clue Model");
+        //     }
+        //     if (ActiveGridCharModelRef.Value.AcrossClue != ActiveGridClueModelRef.Value) {
+        //       throw new Exception("GridModel state is inconsist : ActiveGridChar's AcrossClue is not ActiveGridClueModelRef");
+        //     }
+        //   } else {
+        //     if ( !ActiveGridCharModelRef.Value.IsInDownClue() ) {
+        //       throw new Exception("GridModel state is inconsist : ActiveGridChar in current Orientation does not map to a Down Clue Model");
+        //     }
+        //     if (ActiveGridCharModelRef.Value.DownClue != ActiveGridClueModelRef.Value) {
+        //       throw new Exception("GridModel state is inconsist : ActiveGridChar's DownClue is not ActiveGridClueModelRef");
+        //     }
+        //   }
+        // }
+
+        private (GridClueModel? Across,GridClueModel? Down) calculateGridCharModelClueParticipation(GridChar gridChar,List<GridClueModel> gridClueModels) {
+
+          var chm = gridChar;
+
+          GridClueModel acrossClueModel = null;
+          foreach (GridClueModel clm in gridClueModels.Where( clm => clm.Direction == Direction.Across).ToList()) {
+            if ( chm.Y != clm.Y ) {
+              continue;
+            }
+            int xf = clm.X + clm.Answer.Length - 1;
+            if ( clm.X <= chm.X && chm.X <= xf ) {
+              if (acrossClueModel != null) {
+                throw new Exception("GridModel Error, GridClueModel Participates in Multiple Across Clues");
+              }
+              acrossClueModel = clm;
+            }
+          }
+
+          GridClueModel downClueModel = null;
+          foreach (GridClueModel clm in gridClueModels.Where( clm => clm.Direction == Direction.Down).ToList()) {
+            if ( chm.X != clm.X ) {
+              continue;
+            }
+            int yf = clm.Y + clm.Answer.Length - 1;
+            if ( clm.Y <= chm.Y && chm.Y <= yf ) {
+              if (downClueModel != null) {
+                throw new Exception("GridModel Error, GridClueModel Participates in Multiple Down Clues");
+              }
+              downClueModel = clm;
+            }
+          }
+
+          return (acrossClueModel,downClueModel);
+
+        }
+
+        private List<GridCharModel> calculateGridClueModelGridCharModels(GridClueModel gridClueModel,List<GridCharModel> gridCharModels) {
+          if ( gridClueModel.Direction == Direction.Across ) {
+            int xo = gridClueModel.X;
+            int xf = gridClueModel.X + gridClueModel.Answer.Length - 1;
+            return gridCharModels.Where( chm => xo <= chm.X && chm.X <= xf ).OrderBy( chm => chm.X ).ToList();
+          } else {
+            int yo = gridClueModel.Y;
+            int yf = gridClueModel.Y + gridClueModel.Answer.Length - 1;
+            return gridCharModels.Where( chm => yo <= chm.Y && chm.Y <= yf ).OrderBy( chm => chm.Y ).ToList();
+          }
+        }
+
+        private void MoveClue(bool next) {
+
+          var newClue = (next ? ResolveActiveClue()?.Next : ResolveActiveClue()?.Prev) ?? null;
+          if ( newClue == null ) return;
+          ActiveGridCharModelRef.Value = newClue.Next.GridCharModels
+            .OrderBy( gcm => ActiveDirection == Direction.Across ?  gcm.X : gcm.Y )
+            .First();
+
+      }
+
 
     }
 }

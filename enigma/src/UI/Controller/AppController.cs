@@ -134,19 +134,20 @@ namespace UI.Controller
             //Normal
             //////////////////////////////////////////
 
+            // case UICommandType.TOGGLE_CLUES_VIEW:
+            //   _eventBus.PostEvent(new CluesViewChangeEventArgs());
+            //   break;
+
             /**
             case UICommandType.SHOW_KEYBINDS:
               //migration, pass
               break;
 
-            case UICommandType.TOGGLE_CLUES_VIEW:
-              _eventBus.PostEvent(new ClueViewChangeEventArgs());
-              break;
 
-            case UICommandType.SWAP_ORIENTATION:
-              _appModel.GameModel.GridModel.SwapOrientation();
-              break;
             */
+            case UICommandType.SWAP_ORIENTATION:
+              _appModel.GameModel.GridModel.SwapActiveDirection();
+              break;
 
 
             case UICommandType.MOVE_UP:
@@ -253,7 +254,9 @@ namespace UI.Controller
 
           }
 
-
+          if (activeDirectionStart  != _appModel.GameModel.GridModel.ActiveGridClueModelRef.Value.Direction) {
+            _eventBus.PostEvent(new ActiveDirectionChanged());
+          }
           if (activeGridClueModelStart != _appModel.GameModel.GridModel.ActiveGridClueModelRef.Value ) { 
             _eventBus.PostEvent(new ActiveGridClueModelChanged());
           }

@@ -7,8 +7,9 @@ namespace Services.CrosswordInstaller {
     using Services.CrosswordService;
     using System.IO;
     using System.Text.Json;
+    using static Enums.Directions;
 
-  public class CrosswordInstallerService {
+    public class CrosswordInstallerService {
 
     private DatabaseContext _dbCtx;
     private CrosswordService crosswordService;
